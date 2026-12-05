@@ -48,12 +48,19 @@ this does not mean it's fully AI generated,an actual human being (maybe even mor
 
 # Licensing 
 
-Some images like this one 
+Livearea assets:
 <p align="center">
  <img src="https://github.com/git-effl/supertux-vita/blob/master/sce_sys/livearea/contents/bg0.png">
 </p>
+<p align="center">
+ <img src="https://github.com/git-effl/supertux-vita/blob/master/sce_sys/livearea/contents/startup.png">
+</p>
+<p align="center">
+ <img src="https://github.com/git-effl/supertux-vita/blob/master/sce_sys/icon0.png">
+</p>
+bg0.png modified and licensed under [CC-BY-SA 3.0](SupertuxArtwork.txt),startup.png icon0.png modified and licensed under [GPL 2.0](COPYING)
 
-were made by the Supertux Team,they are licensed under CC-BY-SA 3.0,check SupertuxArtwork.txt for more details.
+
 
 
 
