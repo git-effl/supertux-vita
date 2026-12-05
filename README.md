@@ -58,7 +58,7 @@ Livearea assets:
 <p align="center">
  <img src="https://github.com/git-effl/supertux-vita/blob/master/sce_sys/icon0.png">
 </p>
-bg0.png modified and licensed under [CC-BY-SA 3.0](SupertuxArtwork.txt),startup.png icon0.png modified and licensed under [GPL 2.0](COPYING)
+bg0.png modified and licensed under [CC-BY-SA 3.0](SupertuxArtwork.txt) ,startup.png icon0.png modified and licensed under [GPL2](COPYING)
 
 
 
