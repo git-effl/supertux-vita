@@ -37,3 +37,9 @@ ehthumbs.db
 Thumbs.db
 .directory
 *~
+
+external/boost/
+BUILD_VITA/
+supertux-vita.vpk
+supertux-vita - Copia/
+
