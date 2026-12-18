@@ -81,7 +81,7 @@ LIBS = -Wl,--start-group \
   -lSceGxm_stub -lSceDisplay_stub -lSceCtrl_stub -lSceTouch_stub \
   -lSceMotion_stub -lSceCommonDialog_stub -lSceSysmodule_stub \
   -lScePower_stub -lSceAppUtil_stub -lSceAudio_stub -lSceAudioIn_stub \
-  -lSceHid_stub -lSceAppMgr_stub -lSceShaccCg_stub \
+  -lSceHid_stub -lSceAppMgr_stub -lSceShaccCg_stub -lSceIme_stub \
   -lopenal -lvorbisfile -lvorbis -logg \
   -lpng -ljpeg -lz -lc -lm -lpthread -lstdc++ \
   -lcurl -lssl -lcrypto -lzstd -lwebp -lwebpmux \
