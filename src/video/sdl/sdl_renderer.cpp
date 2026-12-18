@@ -43,6 +43,8 @@ static SDL_Surface* g_vita_cpu_surf = nullptr;
 static SDL_Surface* g_vita_cpu_surf = nullptr;
 #include "vita_fb.h"
 static SDL_Surface* g_vita_cpu_surf = nullptr;
+#include "vita_fb.h"
+static SDL_Surface* g_vita_cpu_surf = nullptr;
 
 SDLRenderer::SDLRenderer() :
   m_window(),
@@ -136,7 +138,9 @@ SDLRenderer::SDLRenderer() :
 SDLRenderer::~SDLRenderer()
 {
   SDL_DestroyRenderer(m_renderer);
-  if (m_window) if (m_window) if (m_window) if (m_window) if (m_window) if (m_window) SDL_DestroyWindow(m_window);
+  if (m_window) if (m_window) if (m_window) if (m_window) if (m_window) if (m_window) if (m_window) SDL_DestroyWindow(m_window);
+  if (g_vita_cpu_surf) { SDL_FreeSurface(g_vita_cpu_surf); g_vita_cpu_surf = nullptr; }
+  vita_fb_shutdown();
   if (g_vita_cpu_surf) { SDL_FreeSurface(g_vita_cpu_surf); g_vita_cpu_surf = nullptr; }
   vita_fb_shutdown();
   if (g_vita_cpu_surf) { SDL_FreeSurface(g_vita_cpu_surf); g_vita_cpu_surf = nullptr; }
@@ -261,7 +265,7 @@ SDLRenderer::do_take_screenshot()
 void
 SDLRenderer::flip()
 {
-  if (g_vita_cpu_surf) vita_fb_present(static_cast<const uint32_t*>(g_vita_cpu_surf->pixels), g_vita_cpu_surf->w, g_vita_cpu_surf->h); else if (g_vita_cpu_surf) vita_fb_present(static_cast<const uint32_t*>(g_vita_cpu_surf->pixels), g_vita_cpu_surf->w, g_vita_cpu_surf->h); else if (g_vita_cpu_surf) vita_fb_present(static_cast<const uint32_t*>(g_vita_cpu_surf->pixels), g_vita_cpu_surf->w, g_vita_cpu_surf->h); else if (g_vita_cpu_surf) vita_fb_present(static_cast<const uint32_t*>(g_vita_cpu_surf->pixels), g_vita_cpu_surf->w, g_vita_cpu_surf->h); else if (g_vita_cpu_surf) vita_fb_present(static_cast<const uint32_t*>(g_vita_cpu_surf->pixels), g_vita_cpu_surf->w, g_vita_cpu_surf->h); else if (g_vita_cpu_surf) vita_fb_present(static_cast<const uint32_t*>(g_vita_cpu_surf->pixels), g_vita_cpu_surf->w, g_vita_cpu_surf->h); else SDL_RenderPresent(m_renderer);
+  if (g_vita_cpu_surf) vita_fb_present(static_cast<const uint32_t*>(g_vita_cpu_surf->pixels), g_vita_cpu_surf->w, g_vita_cpu_surf->h); else if (g_vita_cpu_surf) vita_fb_present(static_cast<const uint32_t*>(g_vita_cpu_surf->pixels), g_vita_cpu_surf->w, g_vita_cpu_surf->h); else if (g_vita_cpu_surf) vita_fb_present(static_cast<const uint32_t*>(g_vita_cpu_surf->pixels), g_vita_cpu_surf->w, g_vita_cpu_surf->h); else if (g_vita_cpu_surf) vita_fb_present(static_cast<const uint32_t*>(g_vita_cpu_surf->pixels), g_vita_cpu_surf->w, g_vita_cpu_surf->h); else if (g_vita_cpu_surf) vita_fb_present(static_cast<const uint32_t*>(g_vita_cpu_surf->pixels), g_vita_cpu_surf->w, g_vita_cpu_surf->h); else if (g_vita_cpu_surf) vita_fb_present(static_cast<const uint32_t*>(g_vita_cpu_surf->pixels), g_vita_cpu_surf->w, g_vita_cpu_surf->h); else if (g_vita_cpu_surf) vita_fb_present(static_cast<const uint32_t*>(g_vita_cpu_surf->pixels), g_vita_cpu_surf->w, g_vita_cpu_surf->h); else SDL_RenderPresent(m_renderer);
 }
 
 void
@@ -367,7 +371,7 @@ SDLRenderer::apply_viewport()
     SDL_SetRenderDrawColor(m_renderer, 0, 0, 0, 255);
     SDL_SetRenderDrawBlendMode(m_renderer, SDL_BLENDMODE_NONE);
     SDL_RenderClear(m_renderer);
-    if (g_vita_cpu_surf) vita_fb_present(static_cast<const uint32_t*>(g_vita_cpu_surf->pixels), g_vita_cpu_surf->w, g_vita_cpu_surf->h); else if (g_vita_cpu_surf) vita_fb_present(static_cast<const uint32_t*>(g_vita_cpu_surf->pixels), g_vita_cpu_surf->w, g_vita_cpu_surf->h); else if (g_vita_cpu_surf) vita_fb_present(static_cast<const uint32_t*>(g_vita_cpu_surf->pixels), g_vita_cpu_surf->w, g_vita_cpu_surf->h); else if (g_vita_cpu_surf) vita_fb_present(static_cast<const uint32_t*>(g_vita_cpu_surf->pixels), g_vita_cpu_surf->w, g_vita_cpu_surf->h); else if (g_vita_cpu_surf) vita_fb_present(static_cast<const uint32_t*>(g_vita_cpu_surf->pixels), g_vita_cpu_surf->w, g_vita_cpu_surf->h); else if (g_vita_cpu_surf) vita_fb_present(static_cast<const uint32_t*>(g_vita_cpu_surf->pixels), g_vita_cpu_surf->w, g_vita_cpu_surf->h); else SDL_RenderPresent(m_renderer);
+    if (g_vita_cpu_surf) vita_fb_present(static_cast<const uint32_t*>(g_vita_cpu_surf->pixels), g_vita_cpu_surf->w, g_vita_cpu_surf->h); else if (g_vita_cpu_surf) vita_fb_present(static_cast<const uint32_t*>(g_vita_cpu_surf->pixels), g_vita_cpu_surf->w, g_vita_cpu_surf->h); else if (g_vita_cpu_surf) vita_fb_present(static_cast<const uint32_t*>(g_vita_cpu_surf->pixels), g_vita_cpu_surf->w, g_vita_cpu_surf->h); else if (g_vita_cpu_surf) vita_fb_present(static_cast<const uint32_t*>(g_vita_cpu_surf->pixels), g_vita_cpu_surf->w, g_vita_cpu_surf->h); else if (g_vita_cpu_surf) vita_fb_present(static_cast<const uint32_t*>(g_vita_cpu_surf->pixels), g_vita_cpu_surf->w, g_vita_cpu_surf->h); else if (g_vita_cpu_surf) vita_fb_present(static_cast<const uint32_t*>(g_vita_cpu_surf->pixels), g_vita_cpu_surf->w, g_vita_cpu_surf->h); else if (g_vita_cpu_surf) vita_fb_present(static_cast<const uint32_t*>(g_vita_cpu_surf->pixels), g_vita_cpu_surf->w, g_vita_cpu_surf->h); else SDL_RenderPresent(m_renderer);
     SDL_RenderClear(m_renderer);
   }
 
