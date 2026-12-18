@@ -76,12 +76,12 @@ CXXFLAGS = $(CFLAGS) \
 LDFLAGS = -L$(VITA_PREFIX)/lib
 
 LIBS = -Wl,--start-group \
-  -lSDL2 -lSDL2_image -lvitaGL -lphysfs \
-  -lvitashark -lmathneon -lwebpdemux \
-  -lSceGxm_stub -lSceDisplay_stub -lSceCtrl_stub -lSceTouch_stub \
+  -lSDL2 -lSDL2_image -lphysfs \
+  -lmathneon -lwebpdemux \
+  -lSceDisplay_stub -lSceCtrl_stub -lSceTouch_stub \
   -lSceMotion_stub -lSceCommonDialog_stub -lSceSysmodule_stub \
   -lScePower_stub -lSceAppUtil_stub -lSceAudio_stub -lSceAudioIn_stub \
-  -lSceHid_stub -lSceAppMgr_stub -lSceShaccCg_stub -lSceIme_stub \
+  -lSceHid_stub -lSceAppMgr_stub -lSceIme_stub \
   -lopenal -lvorbisfile -lvorbis -logg \
   -lpng -ljpeg -lz -lc -lm -lpthread -lstdc++ \
   -lcurl -lssl -lcrypto -lzstd -lwebp -lwebpmux \
@@ -107,7 +107,7 @@ UTIL_SRC = $(wildcard $(SRC_DIR)/util/*.cpp)
 SCRIPTING_SRC = $(wildcard $(SRC_DIR)/scripting/*.cpp)
 LISP_SRC = $(wildcard $(SRC_DIR)/lisp/*.cpp)
 ADDON_SRC = $(wildcard $(SRC_DIR)/addon/*.cpp)
-SHIMS_SRC = vita_shims.c
+SHIMS_SRC = vita_shims.c vita_fb.c vita_fb.c
 
 # External libraries
 TINYGETTEXT_SRC = $(wildcard external/tinygettext/src/*.cpp)
