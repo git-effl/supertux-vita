@@ -101,13 +101,13 @@ AUDIO_SRC = $(wildcard $(SRC_DIR)/audio/*.cpp)
 MATH_SRC = $(wildcard $(SRC_DIR)/math/*.cpp)
 TRIGGER_SRC = $(wildcard $(SRC_DIR)/trigger/*.cpp)
 WORLDMAP_SRC = $(wildcard $(SRC_DIR)/worldmap/*.cpp)
-VIDEO_SRC = $(wildcard $(SRC_DIR)/video/*.cpp) $(wildcard $(SRC_DIR)/video/sdl/*.cpp) $(wildcard $(SRC_DIR)/video/gl/*.cpp)
+VIDEO_SRC = $(wildcard $(SRC_DIR)/video/*.cpp) $(wildcard $(SRC_DIR)/video/sdl/*.cpp)
 PHYSFS_SRC = $(wildcard $(SRC_DIR)/physfs/*.cpp)
 UTIL_SRC = $(wildcard $(SRC_DIR)/util/*.cpp)
 SCRIPTING_SRC = $(wildcard $(SRC_DIR)/scripting/*.cpp)
 LISP_SRC = $(wildcard $(SRC_DIR)/lisp/*.cpp)
 ADDON_SRC = $(wildcard $(SRC_DIR)/addon/*.cpp)
-SHIMS_SRC = vita_shims.c vita_fb.c vita_fb.c
+SHIMS_SRC = vita_shims.c vita_fb.c
 
 # External libraries
 TINYGETTEXT_SRC = $(wildcard external/tinygettext/src/*.cpp)
@@ -173,7 +173,7 @@ $(OBJ_DIR)/%.o: %.c | $(OBJ_DIR)
 $(BIN_PATH): $(OBJS)
 	@echo "Linking ELF $@"
 	@$(CXX) $(OBJS) $(LDFLAGS) $(LIBS) -o $@
-	@echo "✓ Built ELF: $@"
+	@echo "??? Built ELF: $@"
 
 # 2. Convert ELF to VELF
 $(VELF_PATH): $(BIN_PATH)
@@ -202,7 +202,7 @@ $(VPK_OUTPUT): $(EBOOT_PATH)
 	fi; \
 	if [ -d "data" ]; then CMD="$$CMD --add data=data"; fi; \
 	eval $$CMD; \
-	echo "✓ VPK Package Complete: $@"
+	echo "??? VPK Package Complete: $@"
 
 # Clean
 clean:
