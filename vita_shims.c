@@ -72,3 +72,10 @@ void sceGxmFinish(void *c) { (void)c; }
 #ifdef __cplusplus
 }
 #endif
+int vglInitExtended(int a, int b, int c, int d, int e) { (void)a;(void)b;(void)c;(void)d;(void)e; return 0; }
+void vglSwapBuffers(unsigned char a) { (void)a; }
+void *vglGetProcAddress(const char *a) { (void)a; return 0; }
+void glFinish(void) {}
+void glClearColor(float r, float g, float b, float a) { (void)r;(void)g;(void)b;(void)a; }
+void glClear(unsigned int m) { (void)m; }
+unsigned int eglSwapInterval(void *d, int i) { (void)d;(void)i; return 1; }
