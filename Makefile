@@ -71,7 +71,8 @@ CFLAGS = -O2 -g \
 CXXFLAGS = $(CFLAGS) \
   -std=c++17 \
   -fexceptions
-  
+
+# -Wl,-q is required for vita-elf-create to generate relocations properly
 LDFLAGS = -Wl,-q -L$(VITA_PREFIX)/lib
 
 LIBS = -Wl,--start-group \
@@ -85,7 +86,7 @@ LIBS = -Wl,--start-group \
   -lpng -ljpeg -lz -lc -lm -lpthread -lstdc++ \
   -lcurl -lssl -lcrypto -lzstd -lwebp -lwebpmux \
   -Wl,--end-group
-  
+
 # Source files
 MAIN_SRC = $(wildcard $(SRC_DIR)/*.cpp)
 SUPERTUX_SRC = $(wildcard $(SRC_DIR)/supertux/*.cpp)
@@ -94,8 +95,7 @@ BADGUY_SRC = $(wildcard $(SRC_DIR)/badguy/*.cpp)
 SPRITE_SRC = $(wildcard $(SRC_DIR)/sprite/*.cpp)
 CONTROL_SRC = $(wildcard $(SRC_DIR)/control/*.cpp)
 MENU_SRC = $(wildcard $(SRC_DIR)/supertux/menu/*.cpp)
-GUI_SRC = $(wildcard $(SRC_DIR)/gui/*.cpp) \
-          $(wildcard $(SRC_DIR)/gui/menu_storage.cpp)
+GUI_SRC = $(wildcard $(SRC_DIR)/gui/*.cpp)
 AUDIO_SRC = $(wildcard $(SRC_DIR)/audio/*.cpp)
 MATH_SRC = $(wildcard $(SRC_DIR)/math/*.cpp)
 TRIGGER_SRC = $(wildcard $(SRC_DIR)/trigger/*.cpp)
@@ -172,7 +172,7 @@ $(OBJ_DIR)/%.o: %.c | $(OBJ_DIR)
 $(BIN_PATH): $(OBJS)
 	@echo "Linking ELF $@"
 	@$(CXX) $(OBJS) $(LDFLAGS) $(LIBS) -o $@
-	@echo "??? Built ELF: $@"
+	@echo "Built ELF: $@"
 
 # 2. Convert ELF to VELF
 $(VELF_PATH): $(BIN_PATH)
@@ -182,7 +182,7 @@ $(VELF_PATH): $(BIN_PATH)
 # 3. Convert VELF to FSELF (eboot.bin)
 $(EBOOT_PATH): $(VELF_PATH)
 	@echo "Converting VELF to FSELF: $< -> $@"
-	@vita-make-fself -c $< $@
+	@vita-make-fself -s $< $@
 
 # 4. Pack final VPK (auto-generating param.sfo if missing)
 $(VPK_OUTPUT): $(EBOOT_PATH)
@@ -201,7 +201,7 @@ $(VPK_OUTPUT): $(EBOOT_PATH)
 	fi; \
 	if [ -d "data" ]; then CMD="$$CMD --add data=data"; fi; \
 	eval $$CMD; \
-	echo "??? VPK Package Complete: $@"
+	echo "VPK Package Complete: $@"
 
 # Clean
 clean:
