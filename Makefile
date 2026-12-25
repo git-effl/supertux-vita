@@ -1,5 +1,6 @@
 # SuperTux 0.40 PS Vita Makefile
-# Simple, direct compilation without CMake
+
+.PRECIOUS: %.elf
 
 # Toolchain
 CC = arm-vita-eabi-gcc
