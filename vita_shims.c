@@ -1,6 +1,8 @@
 #include <string.h>
 #include <stddef.h>
 
+unsigned int _newlib_heap_size_user = 128 * 1024 * 1024;
+
 void *sceDmacMemcpy(void *dst, const void *src, unsigned int size) {
     return memcpy(dst, src, size);
 }
