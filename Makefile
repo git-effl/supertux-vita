@@ -29,7 +29,7 @@ VPK_OUTPUT = supertux-vita.vpk
 APP_VERSION = 0.40
 
 # Compiler flags
-CFLAGS = -O2 -ftree-vectorize -ffast-math -g \
+CFLAGS = -O2 -ftree-vectorize -g \
   --sysroot=$(VITA_PREFIX) \
   -march=armv7-a -mfpu=neon \
   -mfloat-abi=hard \
