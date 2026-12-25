@@ -78,7 +78,7 @@ LDFLAGS = -Wl,-q -L$(VITA_PREFIX)/lib
 LIBS = -Wl,--start-group \
   -lSDL2 -lSDL2_image -lphysfs \
   -lmathneon -lwebpdemux \
-  -lSceDisplay_stub -lSceCtrl_stub -lSceTouch_stub \
+  -lSceDisplay_stub -lSceKernelDmacMgr_stub -lSceCtrl_stub -lSceTouch_stub \
   -lSceMotion_stub -lSceCommonDialog_stub -lSceSysmodule_stub \
   -lScePower_stub -lSceAppUtil_stub -lSceAudio_stub -lSceAudioIn_stub \
   -lSceHid_stub -lSceAppMgr_stub -lSceIme_stub \
