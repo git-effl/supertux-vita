@@ -16,6 +16,14 @@
 
 #include "video/sdl/sdl_painter.hpp"
 #include "video/glutil.hpp"
+
+#ifndef GL_ZERO
+#define GL_ZERO 0
+#endif
+#ifndef GL_DST_COLOR
+#define GL_DST_COLOR 0x0306
+#endif
+
 #include "SDL.h"
 #include "util/log.hpp"
 #include "video/drawing_request.hpp"
@@ -49,8 +57,8 @@ void SDLPainter::draw_surface(SDL_Renderer* renderer, const DrawingRequest& requ
   SDL_Rect dst_rect = {
     (int)request.pos.x,
     (int)request.pos.y,
-    sdltexture->get_image_width(),
-    sdltexture->get_image_height()
+    (int)sdltexture->get_image_width(),
+    (int)sdltexture->get_image_height()
   };
 
   SDL_SetTextureColorMod(tex, (Uint8)(request.color.red * 255), (Uint8)(request.color.green * 255), (Uint8)(request.color.blue * 255));
