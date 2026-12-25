@@ -63,6 +63,8 @@ Livearea assets:
 
 - startup.png icon0.png modified and licensed under [GPL2](https://github.com/git-effl/supertux-vita/blob/master/COPYING)
 
+- Uses [newlib](https://github.com/vitasdk/newlib) licensed under MIT/BSD
+
 
 
 
