@@ -29,7 +29,7 @@ VPK_OUTPUT = supertux-vita.vpk
 APP_VERSION = 0.40
 
 # Compiler flags
-CFLAGS = -O3 -ffast-math -ftree-vectorize -g \
+CFLAGS = -O2 -ftree-vectorize -ffast-math -g \
   --sysroot=$(VITA_PREFIX) \
   -march=armv7-a -mfpu=neon \
   -mfloat-abi=hard \
@@ -73,7 +73,8 @@ CXXFLAGS = $(CFLAGS) \
   -fexceptions
 
 # -Wl,-q is required for vita-elf-create to generate relocations properly
-LDFLAGS = -Wl,-q -Wl,-z,max-page-size=0x1000 -L$(VITA_PREFIX)/lib
+LDFLAGS = -Wl,-q -Wl,-z,max-page-size=0x10000 -L$(VITA_PREFIX)/lib
+
 
 LIBS = -Wl,--start-group \
   -lSDL2 -lSDL2_image -lphysfs \
