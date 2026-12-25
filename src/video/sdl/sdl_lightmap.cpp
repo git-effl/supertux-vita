@@ -13,6 +13,8 @@
 //
 //  You should have received a copy of the GNU General Public License
 //  along with this program.  If not, see <http://www.gnu.org/licenses/>.
+//
+//  MODIFIED BY EFFL
 
 #include <iostream>
 
@@ -22,20 +24,22 @@
 #include "video/sdl/sdl_renderer.hpp"
 #include "video/sdl/sdl_painter.hpp"
 
+namespace {
+  Uint8 s_amb_r = 255;
+  Uint8 s_amb_g = 255;
+  Uint8 s_amb_b = 255;
+  bool s_has_light_items = false;
+}
+
 SDLLightmap::SDLLightmap() :
   m_renderer(static_cast<SDLRenderer&>(VideoSystem::current()->get_renderer()).get_sdl_renderer()),
   m_texture(),
-  m_width(),
-  m_height(),
-  m_LIGHTMAP_DIV()
+  m_width(SCREEN_WIDTH),
+  m_height(SCREEN_HEIGHT),
+  m_LIGHTMAP_DIV(8)
 {
-  m_LIGHTMAP_DIV = 5;
-
-  m_width = SCREEN_WIDTH;
-  m_height = SCREEN_HEIGHT;
-
   m_texture = SDL_CreateTexture(m_renderer,
-                                SDL_PIXELFORMAT_RGB888,
+                                SDL_PIXELFORMAT_ABGR8888,
                                 SDL_TEXTUREACCESS_TARGET,
                                 m_width / m_LIGHTMAP_DIV,
                                 m_height / m_LIGHTMAP_DIV);
@@ -55,13 +59,18 @@ SDLLightmap::~SDLLightmap()
 void
 SDLLightmap::start_draw(const Color &ambient_color)
 {
+  s_amb_r = static_cast<Uint8>(ambient_color.red * 255.0f);
+  s_amb_g = static_cast<Uint8>(ambient_color.green * 255.0f);
+  s_amb_b = static_cast<Uint8>(ambient_color.blue * 255.0f);
+  s_has_light_items = false;
+
+  if (s_amb_r >= 250 && s_amb_g >= 250 && s_amb_b >= 250)
+  {
+    return;
+  }
+
   SDL_SetRenderTarget(m_renderer, m_texture);
-
-  Uint8 r = static_cast<Uint8>(ambient_color.red * 255);
-  Uint8 g = static_cast<Uint8>(ambient_color.green * 255);
-  Uint8 b = static_cast<Uint8>(ambient_color.blue * 255);
-
-  SDL_SetRenderDrawColor(m_renderer, r, g, b, 255);
+  SDL_SetRenderDrawColor(m_renderer, s_amb_r, s_amb_g, s_amb_b, 255);
   SDL_RenderClear(m_renderer);
   SDL_RenderSetScale(m_renderer, 1.0f / m_LIGHTMAP_DIV, 1.0f / m_LIGHTMAP_DIV);
 }
@@ -69,6 +78,10 @@ SDLLightmap::start_draw(const Color &ambient_color)
 void
 SDLLightmap::end_draw()
 {
+  if (s_amb_r >= 250 && s_amb_g >= 250 && s_amb_b >= 250 && !s_has_light_items)
+  {
+    return;
+  }
   SDL_RenderSetScale(m_renderer, 1.0f, 1.0f);
   SDL_SetRenderTarget(m_renderer, NULL);
 }
@@ -76,74 +89,76 @@ SDLLightmap::end_draw()
 void
 SDLLightmap::do_draw()
 {
+  /* Skip expensive full-screen CPU multiply pass in normal daylight */
+  if (s_amb_r >= 250 && s_amb_g >= 250 && s_amb_b >= 250 && !s_has_light_items)
+  {
+    return;
+  }
+
   SDL_SetTextureBlendMode(m_texture, SDL_BLENDMODE_MOD);
-
-  SDL_Rect dst_rect;
-  dst_rect.x = 0;
-  dst_rect.y = 0;
-  dst_rect.w = m_width;
-  dst_rect.h = m_height;
-
+  SDL_Rect dst_rect = { 0, 0, m_width, m_height };
   SDL_RenderCopy(m_renderer, m_texture, NULL, &dst_rect);
 }
 
 void
 SDLLightmap::draw_surface(const DrawingRequest& request)
 {
+  s_has_light_items = true;
   SDLPainter::draw_surface(m_renderer, request);
 }
 
 void
 SDLLightmap::draw_surface_part(const DrawingRequest& request)
 {
+  s_has_light_items = true;
   SDLPainter::draw_surface_part(m_renderer, request);
 }
 
 void
 SDLLightmap::draw_gradient(const DrawingRequest& request)
 {
+  s_has_light_items = true;
   SDLPainter::draw_gradient(m_renderer, request);
 }
 
 void
 SDLLightmap::draw_filled_rect(const DrawingRequest& request)
 {
+  s_has_light_items = true;
   SDLPainter::draw_filled_rect(m_renderer, request);
 }
 
 void
 SDLLightmap::draw_inverse_ellipse(const DrawingRequest& request)
 {
+  s_has_light_items = true;
   SDLPainter::draw_inverse_ellipse(m_renderer, request);
 }
 
 void
 SDLLightmap::get_light(const DrawingRequest& request) const
 {
-  const GetLightRequest* getlightrequest
-    = static_cast<GetLightRequest*>(request.request_data);
+  const GetLightRequest* getlightrequest = static_cast<const GetLightRequest*>(request.request_data);
+  if (s_amb_r >= 250 && s_amb_g >= 250 && s_amb_b >= 250 && !s_has_light_items)
+  {
+    *(getlightrequest->color_ptr) = Color(1.0f, 1.0f, 1.0f);
+    return;
+  }
 
-  SDL_Rect rect;
-  rect.x = static_cast<int>(request.pos.x / m_LIGHTMAP_DIV);
-  rect.y = static_cast<int>((m_height - request.pos.y) / m_LIGHTMAP_DIV);
-  rect.w = 1;
-  rect.h = 1;
+  SDL_Rect rect = {
+    static_cast<int>(request.pos.x / m_LIGHTMAP_DIV),
+    static_cast<int>((m_height - request.pos.y) / m_LIGHTMAP_DIV),
+    1, 1
+  };
 
   SDL_SetRenderTarget(m_renderer, m_texture);
-  Uint8 pixel[4];
-  int ret = SDL_RenderReadPixels(m_renderer, &rect,
-                                 SDL_PIXELFORMAT_RGB888,
-                                 pixel,
-                                 1);
-  if (ret != 0)
-  {
-    log_warning << "failed to read pixels: " << SDL_GetError() << std::endl;
-  }
+  Uint8 pixel[4] = { 255, 255, 255, 255 };
+  SDL_RenderReadPixels(m_renderer, &rect, SDL_PIXELFORMAT_ABGR8888, pixel, 4);
   SDL_SetRenderTarget(m_renderer, 0);
 
-  *(getlightrequest->color_ptr) = Color(pixel[2] / 255.0f,
+  *(getlightrequest->color_ptr) = Color(pixel[0] / 255.0f,
                                         pixel[1] / 255.0f,
-                                        pixel[0] / 255.0f);
+                                        pixel[2] / 255.0f);
 }
 
 /* EOF */
