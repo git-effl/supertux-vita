@@ -73,7 +73,7 @@ CXXFLAGS = $(CFLAGS) \
   -fexceptions
 
 # -Wl,-q is required for vita-elf-create to generate relocations properly
-LDFLAGS = -Wl,-q -L$(VITA_PREFIX)/lib
+LDFLAGS = -Wl,-q -Wl,-z,max-page-size=0x1000 -L$(VITA_PREFIX)/lib
 
 LIBS = -Wl,--start-group \
   -lSDL2 -lSDL2_image -lphysfs \
