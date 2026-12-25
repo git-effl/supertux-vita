@@ -13,6 +13,8 @@
 //
 //  You should have received a copy of the GNU General Public License
 //  along with this program.  If not, see <http://www.gnu.org/licenses/>.
+//
+//  MODIFIED BY EFFL
 
 #include <config.h>
 
@@ -25,16 +27,27 @@
 #include "math/random_generator.hpp"
 
 #include <assert.h>
-
 #include <SDL.h>
 
 SDLTexture::SDLTexture(SDL_Surface* image) :
   m_texture(),
-  m_width(),
-  m_height()
+  m_width(image->w),
+  m_height(image->h)
 {
-  m_texture = SDL_CreateTextureFromSurface(static_cast<SDLRenderer&>(VideoSystem::current()->get_renderer()).get_sdl_renderer(),
-                                           image);
+  SDL_Renderer* renderer = static_cast<SDLRenderer&>(VideoSystem::current()->get_renderer()).get_sdl_renderer();
+  bool has_alpha = (image->format->Amask != 0) || (SDL_HasColorKey(image) == SDL_TRUE);
+
+  SDL_Surface* converted = SDL_ConvertSurfaceFormat(image, SDL_PIXELFORMAT_ABGR8888, 0);
+  if (converted)
+  {
+    m_texture = SDL_CreateTextureFromSurface(renderer, converted);
+    SDL_FreeSurface(converted);
+  }
+  else
+  {
+    m_texture = SDL_CreateTextureFromSurface(renderer, image);
+  }
+
   if (!m_texture)
   {
     std::ostringstream msg;
@@ -42,8 +55,7 @@ SDLTexture::SDLTexture(SDL_Surface* image) :
     throw std::runtime_error(msg.str());
   }
 
-  m_width = image->w;
-  m_height = image->h;
+  SDL_SetTextureBlendMode(m_texture, has_alpha ? SDL_BLENDMODE_BLEND : SDL_BLENDMODE_NONE);
 }
 
 SDLTexture::~SDLTexture()
