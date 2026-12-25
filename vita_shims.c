@@ -3,10 +3,6 @@
 
 unsigned int _newlib_heap_size_user = 128 * 1024 * 1024;
 
-void *sceDmacMemcpy(void *dst, const void *src, unsigned int size) {
-    return memcpy(dst, src, size);
-}
-
 void sceShaccCgExtEnableExtensions(void) {}
 void sceShaccCgExtDisableExtensions(void) {}
 
@@ -27,8 +23,8 @@ void *SSLv23_client_method(void) { return NULL; }
 
 int sk_num(const void *st) { (void)st; return 0; }
 void *sk_value(const void *st, int n) { (void)st; (void)n; return NULL; }
-void sk_pop_free(void *st, void (*func)(void *)) { (void)st; (void)func; }
-void *sk_pop(void *st) { (void)st; return NULL; }
+void sk_pop_free(const void *st, void (*func)(void *)) { (void)st; (void)func; }
+void *sk_pop(const void *st) { (void)st; return NULL; }
 
 /* Clean-room no-op stubs so unused GL/GXM backends are never linked */
 #ifdef __cplusplus
