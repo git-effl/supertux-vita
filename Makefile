@@ -72,7 +72,7 @@ CXXFLAGS = $(CFLAGS) \
   -std=c++17 \
   -fexceptions
   
-LDFLAGS = -L$(VITA_PREFIX)/lib
+LDFLAGS = -Wl,-q -L$(VITA_PREFIX)/lib
 
 LIBS = -Wl,--start-group \
   -lSDL2 -lSDL2_image -lphysfs \
