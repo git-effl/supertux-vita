@@ -40,10 +40,13 @@ jobs:
       - name: Build Project
         run: make -j$(nproc)
 
+      - name: Rescue ELF File
+        run: find . -name "*.elf" -exec cp {} ./debug.elf \;
+
       - name: Upload VPK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: supertux-vita
           path: |
             *.vpk
-            *.elf
+            debug.elf
