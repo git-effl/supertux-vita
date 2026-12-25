@@ -1,7 +1,5 @@
 # SuperTux 0.40 PS Vita Makefile
 
-.SECONDARY: %.elf
-
 # Toolchain
 CC = arm-vita-eabi-gcc
 CXX = arm-vita-eabi-g++
@@ -128,7 +126,7 @@ ALL_SRC = $(MAIN_SRC) $(SUPERTUX_SRC) $(OBJECT_SRC) $(BADGUY_SRC) \
 OBJS = $(patsubst %.c,$(OBJ_DIR)/%.o,$(patsubst %.cpp,$(OBJ_DIR)/%.o,$(ALL_SRC)))
 
 # Default target
-all: $(VPK_OUTPUT)
+all: $(VPK_OUTPUT) $(BIN_PATH)
 
 # Create directories
 $(OBJ_DIR):
