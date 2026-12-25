@@ -44,4 +44,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: supertux-vita
-          path: supertux-vita.vpk
+          path: |
+            *.vpk
+            *.elf
