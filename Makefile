@@ -182,7 +182,7 @@ $(VELF_PATH): $(BIN_PATH)
 # 3. Convert VELF to FSELF (eboot.bin)
 $(EBOOT_PATH): $(VELF_PATH)
 	@echo "Converting VELF to FSELF: $< -> $@"
-	@vita-make-fself -s $< $@
+	@vita-make-fself -c $< $@
 
 # 4. Pack final VPK (auto-generating param.sfo if missing)
 $(VPK_OUTPUT): $(EBOOT_PATH)
