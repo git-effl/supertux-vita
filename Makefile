@@ -1,6 +1,6 @@
 # SuperTux 0.40 PS Vita Makefile
 
-.PRECIOUS: %.elf
+.SECONDARY: %.elf
 
 # Toolchain
 CC = arm-vita-eabi-gcc
