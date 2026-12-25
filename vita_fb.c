@@ -1,6 +1,8 @@
 #include "vita_fb.h"
 #include <psp2/display.h>
 #include <psp2/kernel/sysmem.h>
+#include <psp2/kernel/dmac.h>
+#include <psp2/power.h>
 #include <string.h>
 
 #define SCREEN_W 960
@@ -13,6 +15,13 @@ static uint32_t *fb_base = NULL;
 
 int vita_fb_init(void) {
     if (fb_base != NULL) return 0;
+
+    /* Max out PS Vita clocks for CPU software rendering */
+    scePowerSetArmClockFrequency(444);
+    scePowerSetBusClockFrequency(222);
+    scePowerSetGpuClockFrequency(222);
+    scePowerSetGpuXbarClockFrequency(166);
+
     fb_uid = sceKernelAllocMemBlock("display_fb",
                                     SCE_KERNEL_MEMBLOCK_TYPE_USER_CDRAM_RW,
                                     (FB_SIZE + 0x3FFFF) & ~0x3FFFF, NULL);
@@ -32,10 +41,16 @@ int vita_fb_init(void) {
 
 void vita_fb_present(const uint32_t *src_pixels, int src_w, int src_h) {
     if (!fb_base || !src_pixels) return;
-    int copy_w = (src_w < SCREEN_W) ? src_w : SCREEN_W;
-    int copy_h = (src_h < SCREEN_H) ? src_h : SCREEN_H;
-    for (int y = 0; y < copy_h; y++) {
-        memcpy(fb_base + (y * FB_STRIDE), src_pixels + (y * src_w), copy_w * 4);
+
+    if (src_w == SCREEN_W && src_h == SCREEN_H) {
+        /* Fast single-shot hardware DMA directly to CDRAM */
+        sceDmacMemcpy(fb_base, src_pixels, FB_SIZE);
+    } else {
+        int copy_w = (src_w < SCREEN_W) ? src_w : SCREEN_W;
+        int copy_h = (src_h < SCREEN_H) ? src_h : SCREEN_H;
+        for (int y = 0; y < copy_h; y++) {
+            sceDmacMemcpy(fb_base + (y * FB_STRIDE), src_pixels + (y * src_w), copy_w * 4);
+        }
     }
     sceDisplayWaitVblankStart();
 }
