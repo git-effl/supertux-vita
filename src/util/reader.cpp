@@ -20,11 +20,17 @@
  *   Florian "octo" Forster <supertux at octo.it>
  */
 
+
+#include <stdint.h>
 #include "util/reader.hpp"
 #include "video/drawing_request.hpp" /* LAYER_GUI */
 
 int reader_get_layer (const Reader& reader, int def)
 {
+  volatile uintptr_t reader_addr = reinterpret_cast<uintptr_t>(&reader);
+  if (reader_addr == 0)
+    return def;
+
   int tmp = 0;
   bool status;
 
