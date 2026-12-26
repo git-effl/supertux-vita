@@ -11,8 +11,9 @@
 #define FB_STRIDE 960
 #define FB_SIZE   (FB_STRIDE * SCREEN_H * 4)
 
-static SceUID fb_uid = -1;
-static uint32_t *fb_base = NULL;
+static SceUID fb_uid[2] = { -1, -1 };
+static uint32_t *fb_base[2] = { NULL, NULL };
+static int back_idx = 0;
 static int power_cb_id = -1;
 
 static void apply_max_clocks(void) {
@@ -33,9 +34,9 @@ static int power_callback(int notifyId, int notifyCount, int powerInfo, void *co
 }
 
 int vita_fb_init(void) {
-    if (fb_base != NULL) return 0;
+    if (fb_base[0] != NULL) return 0;
 
-    /* Max out PS Vita clocks for CPU software rendering */
+    /* Lock CPU to 444 MHz and Bus to 222 MHz for maximum software rendering speed */
     apply_max_clocks();
 
     if (power_cb_id < 0) {
@@ -45,15 +46,20 @@ int vita_fb_init(void) {
         }
     }
 
-    fb_uid = sceKernelAllocMemBlock("display_fb",
-                                    SCE_KERNEL_MEMBLOCK_TYPE_USER_CDRAM_RW,
-                                    (FB_SIZE + 0x3FFFF) & ~0x3FFFF, NULL);
-    if (fb_uid < 0) return fb_uid;
-    sceKernelGetMemBlockBase(fb_uid, (void **)&fb_base);
-    memset(fb_base, 0, FB_SIZE);
+    size_t aligned_size = (FB_SIZE + 0x3FFFF) & ~0x3FFFF;
+    for (int i = 0; i < 2; i++) {
+        fb_uid[i] = sceKernelAllocMemBlock(i == 0 ? "display_fb0" : "display_fb1",
+                                           SCE_KERNEL_MEMBLOCK_TYPE_USER_CDRAM_RW,
+                                           aligned_size, NULL);
+        if (fb_uid[i] < 0) return fb_uid[i];
+        sceKernelGetMemBlockBase(fb_uid[i], (void **)&fb_base[i]);
+        memset(fb_base[i], 0, FB_SIZE);
+    }
+
+    back_idx = 1;
     SceDisplayFrameBuf fb = {
         .size = sizeof(SceDisplayFrameBuf),
-        .base = fb_base,
+        .base = fb_base[0],
         .pitch = FB_STRIDE,
         .pixelformat = SCE_DISPLAY_PIXELFORMAT_A8B8G8R8,
         .width = SCREEN_W,
@@ -63,22 +69,36 @@ int vita_fb_init(void) {
 }
 
 void vita_fb_present(const uint32_t *src_pixels, int src_w, int src_h) {
-    if (!fb_base || !src_pixels) return;
+    if (!fb_base[back_idx] || !src_pixels) return;
 
-    /* Pump Vita kernel callbacks so power resume events fire immediately */
+    /* Re-apply 444 MHz immediately if resumed from LiveArea or sleep */
     sceKernelCheckCallback();
 
+    uint32_t *dst = fb_base[back_idx];
+
     if (src_w == SCREEN_W && src_h == SCREEN_H) {
-        /* Fast single-shot hardware DMA directly to CDRAM */
-        sceDmacMemcpy(fb_base, src_pixels, FB_SIZE);
+        /* Hardware DMAC engine transfers the full frame to VRAM with 0% CPU usage */
+        sceDmacMemcpy(dst, src_pixels, FB_SIZE);
     } else {
         int copy_w = (src_w < SCREEN_W) ? src_w : SCREEN_W;
         int copy_h = (src_h < SCREEN_H) ? src_h : SCREEN_H;
         for (int y = 0; y < copy_h; y++) {
-            sceDmacMemcpy(fb_base + (y * FB_STRIDE), src_pixels + (y * src_w), copy_w * 4);
+            sceDmacMemcpy(dst + (y * FB_STRIDE), src_pixels + (y * src_w), copy_w * 4);
         }
     }
-    sceDisplayWaitVblankStart();
+
+    SceDisplayFrameBuf fb = {
+        .size = sizeof(SceDisplayFrameBuf),
+        .base = dst,
+        .pitch = FB_STRIDE,
+        .pixelformat = SCE_DISPLAY_PIXELFORMAT_A8B8G8R8,
+        .width = SCREEN_W,
+        .height = SCREEN_H
+    };
+    sceDisplaySetFrameBuf(&fb, SCE_DISPLAY_SETBUF_NEXTFRAME);
+
+    /* Swap back buffer index for next frame */
+    back_idx ^= 1;
 }
 
 void vita_fb_shutdown(void) {
@@ -87,9 +107,11 @@ void vita_fb_shutdown(void) {
         sceKernelDeleteCallback(power_cb_id);
         power_cb_id = -1;
     }
-    if (fb_uid >= 0) {
-        sceKernelFreeMemBlock(fb_uid);
-        fb_uid = -1;
-        fb_base = NULL;
+    for (int i = 0; i < 2; i++) {
+        if (fb_uid[i] >= 0) {
+            sceKernelFreeMemBlock(fb_uid[i]);
+            fb_uid[i] = -1;
+            fb_base[i] = NULL;
+        }
     }
 }
