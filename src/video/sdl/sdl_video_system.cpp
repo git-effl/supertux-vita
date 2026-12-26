@@ -72,10 +72,10 @@ SDLVideoSystem::apply_config()
 void
 SDLVideoSystem::resize(int w, int h)
 {
-  // Force viewport bounds to native Vita resolution if dimensions are low
-  if (w < 960 || h < 544) {
-    w = 960;
-    h = 544;
+  // Use 480x272 (exact 2x integer half-resolution of Vita's 960x544) for 4x faster CPU software rendering
+  if (w <= 0 || h <= 0 || w > 480 || h > 272) {
+    w = 480;
+    h = 272;
   }
   m_renderer->resize(w, h);
   m_lightmap.reset(new SDLLightmap);
