@@ -38,39 +38,12 @@ SDLRenderer::SDLRenderer() :
   m_window(),
   m_renderer(),
   m_viewport(),
-  m_desktop_size(0, 0),
+  m_desktop_size(480, 272),
   m_scale(1.0f, 1.0f)
 {
-  SDL_DisplayMode mode;
-  if (SDL_GetDesktopDisplayMode(0, &mode) != 0)
-  {
-    log_warning << "Couldn't get desktop display mode: " << SDL_GetError() << std::endl;
-  }
-  else
-  {
-    m_desktop_size = Size(mode.w, mode.h);
-  }
-
-  log_info << "creating SDLRenderer" << std::endl;
-  int width  = g_config->window_size.width;
-  int height = g_config->window_size.height;
-
-  int flags = SDL_WINDOW_RESIZABLE;
-  if(g_config->use_fullscreen)
-  {
-    if (g_config->fullscreen_size == Size(0, 0))
-    {
-      flags |= SDL_WINDOW_FULLSCREEN_DESKTOP;
-      width = g_config->window_size.width;
-      height = g_config->window_size.height;
-    }
-    else
-    {
-      flags |= SDL_WINDOW_FULLSCREEN;
-      width  = g_config->fullscreen_size.width;
-      height = g_config->fullscreen_size.height;
-    }
-  }
+  log_info << "creating SDLRenderer (Vita 480x272 -> 960x544 2x integer)" << std::endl;
+  int width  = 480;
+  int height = 272;
 
   SCREEN_WIDTH = width;
   SCREEN_HEIGHT = height;
@@ -80,15 +53,14 @@ SDLRenderer::SDLRenderer() :
   m_viewport.w = width;
   m_viewport.h = height;
 
-  SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "2");
+  /* CRITICAL: Never use "2" (bilinear) in CPU software mode — "0" enables fast 1:1 blits */
+  SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "0");
 
   vita_fb_init();
-  g_vita_cpu_surf = SDL_CreateRGBSurfaceWithFormat(0, 960, 544, 32, SDL_PIXELFORMAT_ABGR8888);
+  g_vita_cpu_surf = SDL_CreateRGBSurfaceWithFormat(0, width, height, 32, SDL_PIXELFORMAT_ABGR8888);
   m_window = nullptr;
   m_renderer = g_vita_cpu_surf ? SDL_CreateSoftwareRenderer(g_vita_cpu_surf) : nullptr;
   int ret = m_renderer ? 0 : -1;
-  if (false) SDL_CreateWindowAndRenderer(width, height, flags,
-                                        &m_window, &m_renderer);
 
   if(ret != 0) {
     std::stringstream msg;
@@ -97,29 +69,8 @@ SDLRenderer::SDLRenderer() :
     throw std::runtime_error(msg.str());
   }
 
-  SDL_RendererInfo info;
-  if (SDL_GetRendererInfo(m_renderer, &info) != 0)
-  {
-    log_warning << "Couldn't get RendererInfo: " << SDL_GetError() << std::endl;
-  }
-  else
-  {
-    log_info << "SDL_Renderer: " << info.name << std::endl;
-    log_info << "SDL_RendererFlags: " << std::endl;
-    if (info.flags & SDL_RENDERER_SOFTWARE) { log_info << "  SDL_RENDERER_SOFTWARE" << std::endl; }
-    if (info.flags & SDL_RENDERER_ACCELERATED) { log_info << "  SDL_RENDERER_ACCELERATED" << std::endl; }
-    if (info.flags & SDL_RENDERER_PRESENTVSYNC) { log_info << "  SDL_RENDERER_PRESENTVSYNC" << std::endl; }
-    if (info.flags & SDL_RENDERER_TARGETTEXTURE) { log_info << "  SDL_RENDERER_TARGETTEXTURE" << std::endl; }
-    log_info << "Texture Formats: " << std::endl;
-    for(size_t i = 0; i < info.num_texture_formats; ++i)
-    {
-      log_info << "  " << SDL_GetPixelFormatName(info.texture_formats[i]) << std::endl;
-    }
-    log_info << "Max Texture Width: " << info.max_texture_width << std::endl;
-    log_info << "Max Texture Height: " << info.max_texture_height << std::endl;
-  }
-
   g_config->window_size = Size(width, height);
+  g_config->fullscreen_size = Size(width, height);
   apply_config();
 }
 
@@ -134,7 +85,7 @@ SDLRenderer::~SDLRenderer()
 void
 SDLRenderer::start_draw()
 {
-  SDL_RenderSetScale(m_renderer, m_scale.x, m_scale.y);
+  SDL_RenderSetScale(m_renderer, 1.0f, 1.0f);
 }
 
 void
@@ -175,7 +126,6 @@ SDLRenderer::draw_inverse_ellipse(const DrawingRequest& request)
 void
 SDLRenderer::do_take_screenshot()
 {
-  // [Christoph] TODO: Yes, this method also takes care of the actual disk I/O. Split it?
   int width;
   int height;
   if (SDL_GetRendererOutputSize(m_renderer, &width, &height) != 0)
@@ -213,7 +163,6 @@ SDLRenderer::do_take_screenshot()
       }
       else
       {
-        // save screenshot
         static const std::string writeDir = PHYSFS_getWriteDir();
         static const std::string dirSep = PHYSFS_getDirSeparator();
         static const std::string baseName = "screenshot";
@@ -247,115 +196,31 @@ SDLRenderer::flip()
 void
 SDLRenderer::resize(int w , int h)
 {
-  g_config->window_size = Size(w, h);
-
+  g_config->window_size = Size(480, 272);
   apply_config();
 }
 
 void
 SDLRenderer::apply_video_mode()
 {
-  if (!g_config->use_fullscreen)
-  {
-    SDL_SetWindowFullscreen(m_window, 0);
-  }
-  else
-  {
-    if (g_config->fullscreen_size.width == 0 &&
-        g_config->fullscreen_size.height == 0)
-    {
-        if (SDL_SetWindowFullscreen(m_window, SDL_WINDOW_FULLSCREEN_DESKTOP) != 0)
-        {
-          log_warning << "failed to switch to desktop fullscreen mode: "
-                      << SDL_GetError() << std::endl;
-        }
-        else
-        {
-          log_info << "switched to desktop fullscreen mode" << std::endl;
-        }
-    }
-    else
-    {
-      SDL_DisplayMode mode;
-      mode.format = SDL_PIXELFORMAT_RGB888;
-      mode.w = g_config->fullscreen_size.width;
-      mode.h = g_config->fullscreen_size.height;
-      mode.refresh_rate = g_config->fullscreen_refresh_rate;
-      mode.driverdata = 0;
-
-      if (SDL_SetWindowDisplayMode(m_window, &mode) != 0)
-      {
-        log_warning << "failed to set display mode: "
-                    << mode.w << "x" << mode.h << "@" << mode.refresh_rate << ": "
-                    << SDL_GetError() << std::endl;
-      }
-      else
-      {
-        if (SDL_SetWindowFullscreen(m_window, SDL_WINDOW_FULLSCREEN) != 0)
-        {
-          log_warning << "failed to switch to fullscreen mode: "
-                      << mode.w << "x" << mode.h << "@" << mode.refresh_rate << ": "
-                      << SDL_GetError() << std::endl;
-        }
-        else
-        {
-          log_info << "switched to fullscreen mode: "
-                   << mode.w << "x" << mode.h << "@" << mode.refresh_rate << std::endl;
-        }
-      }
-    }
-  }
+  if (!m_window) return;
 }
 
 void
 SDLRenderer::apply_viewport()
 {
-  Size target_size = (g_config->use_fullscreen && g_config->fullscreen_size != Size(0, 0)) ?
-    g_config->fullscreen_size :
-    g_config->window_size;
+  /* Lock 1:1 480x272 logical viewport so SDL never performs slow per-sprite software scaling */
+  m_scale.x = 1.0f;
+  m_scale.y = 1.0f;
+  m_viewport.x = 0;
+  m_viewport.y = 0;
+  m_viewport.w = 480;
+  m_viewport.h = 272;
+  SCREEN_WIDTH = 480;
+  SCREEN_HEIGHT = 272;
 
-  float pixel_aspect_ratio = 1.0f;
-  if (g_config->aspect_size != Size(0, 0))
-  {
-    pixel_aspect_ratio = calculate_pixel_aspect_ratio(m_desktop_size,
-                                                      g_config->aspect_size);
-  }
-  else if (g_config->use_fullscreen)
-  {
-    pixel_aspect_ratio = calculate_pixel_aspect_ratio(m_desktop_size,
-                                                      target_size);
-  }
-
-  // calculate the viewport
-  Size max_size(1280, 800);
-  Size min_size(640, 480);
-
-  Size logical_size;
-  calculate_viewport(min_size, max_size,
-                     target_size,
-                     pixel_aspect_ratio,
-                     g_config->magnification,
-                     m_scale, logical_size, m_viewport);
-
-  SCREEN_WIDTH = logical_size.width;
-  SCREEN_HEIGHT = logical_size.height;
-
-  if (m_viewport.x != 0 || m_viewport.y != 0)
-  {
-    // Clear the screen to avoid garbage in unreachable areas after we
-    // reset the coordinate system
-    SDL_SetRenderDrawColor(m_renderer, 0, 0, 0, 255);
-    SDL_SetRenderDrawBlendMode(m_renderer, SDL_BLENDMODE_NONE);
-    SDL_RenderClear(m_renderer);
-    if (g_vita_cpu_surf) vita_fb_present(static_cast<const uint32_t*>(g_vita_cpu_surf->pixels), g_vita_cpu_surf->w, g_vita_cpu_surf->h); else SDL_RenderPresent(m_renderer);
-    SDL_RenderClear(m_renderer);
-  }
-
-  // SetViewport() works in scaled screen coordinates, so we have to
-  // reset it to 1.0, 1.0 to get meaningful results
-  SDL_RenderSetScale(m_renderer, 1.0f, 1.0f);
   SDL_RenderSetViewport(m_renderer, &m_viewport);
-  SDL_RenderSetScale(m_renderer, m_scale.x, m_scale.y);
+  SDL_RenderSetScale(m_renderer, 1.0f, 1.0f);
 }
 
 void
@@ -375,6 +240,7 @@ SDLRenderer::to_logical(int physical_x, int physical_y)
 void
 SDLRenderer::set_gamma(float gamma)
 {
+  if (!m_window) return;
   Uint16 ramp[256];
   SDL_CalculateGammaRamp(gamma, ramp);
   SDL_SetWindowGammaRamp(m_window, ramp, ramp, ramp);
