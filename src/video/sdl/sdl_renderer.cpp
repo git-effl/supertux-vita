@@ -38,12 +38,12 @@ SDLRenderer::SDLRenderer() :
   m_window(),
   m_renderer(),
   m_viewport(),
-  m_desktop_size(480, 272),
+  m_desktop_size(640, 363),
   m_scale(1.0f, 1.0f)
 {
-  log_info << "creating SDLRenderer (Vita 480x272 -> 960x544 2x integer)" << std::endl;
-  int width  = 480;
-  int height = 272;
+  log_info << "creating SDLRenderer (Vita 640x363 -> 960x544 1.5x widescreen)" << std::endl;
+  int width  = 640;
+  int height = 363;
 
   SCREEN_WIDTH = width;
   SCREEN_HEIGHT = height;
@@ -53,7 +53,7 @@ SDLRenderer::SDLRenderer() :
   m_viewport.w = width;
   m_viewport.h = height;
 
-  /* CRITICAL: Never use "2" (bilinear) in CPU software mode — "0" enables fast 1:1 blits */
+  /* Keep "0" (nearest-neighbor) so SDL never runs slow CPU bilinear filtering */
   SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "0");
 
   vita_fb_init();
@@ -196,7 +196,7 @@ SDLRenderer::flip()
 void
 SDLRenderer::resize(int w , int h)
 {
-  g_config->window_size = Size(480, 272);
+  g_config->window_size = Size(640, 363);
   apply_config();
 }
 
@@ -209,15 +209,15 @@ SDLRenderer::apply_video_mode()
 void
 SDLRenderer::apply_viewport()
 {
-  /* Lock 1:1 480x272 logical viewport so SDL never performs slow per-sprite software scaling */
+  /* Lock 1:1 640x363 logical viewport so SDL never runs per-sprite software scaling */
   m_scale.x = 1.0f;
   m_scale.y = 1.0f;
   m_viewport.x = 0;
   m_viewport.y = 0;
-  m_viewport.w = 480;
-  m_viewport.h = 272;
-  SCREEN_WIDTH = 480;
-  SCREEN_HEIGHT = 272;
+  m_viewport.w = 640;
+  m_viewport.h = 363;
+  SCREEN_WIDTH = 640;
+  SCREEN_HEIGHT = 363;
 
   SDL_RenderSetViewport(m_renderer, &m_viewport);
   SDL_RenderSetScale(m_renderer, 1.0f, 1.0f);
