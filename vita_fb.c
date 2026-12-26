@@ -76,8 +76,20 @@ void vita_fb_present(const uint32_t *src_pixels, int src_w, int src_h) {
 
     uint32_t *dst = fb_base[back_idx];
 
-    if (src_w == SCREEN_W && src_h == SCREEN_H) {
-        /* Hardware DMAC engine transfers the full frame to VRAM with 0% CPU usage */
+    if (src_w == 480 && src_h == 272) {
+        /* Crisp 2x integer scale (480x272 -> 960x544) directly into write-combined VRAM */
+        for (int y = 0; y < 272; y++) {
+            const uint32_t *src_row = src_pixels + (y * 480);
+            uint64_t *dst_row0 = (uint64_t *)(dst + (y * 2) * FB_STRIDE);
+            uint64_t *dst_row1 = (uint64_t *)(dst + (y * 2 + 1) * FB_STRIDE);
+            for (int x = 0; x < 480; x++) {
+                uint64_t px = src_row[x];
+                uint64_t doubled = px | (px << 32);
+                dst_row0[x] = doubled;
+                dst_row1[x] = doubled;
+            }
+        }
+    } else if (src_w == SCREEN_W && src_h == SCREEN_H) {
         sceDmacMemcpy(dst, src_pixels, FB_SIZE);
     } else {
         int copy_w = (src_w < SCREEN_W) ? src_w : SCREEN_W;
