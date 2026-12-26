@@ -16,6 +16,21 @@ static uint32_t *fb_base[2] = { NULL, NULL };
 static int back_idx = 0;
 static int power_cb_id = -1;
 
+static uint16_t x_lut_640[SCREEN_W];
+static uint16_t y_lut_363[SCREEN_H];
+static int lut_ready = 0;
+
+static void init_scale_lut(void) {
+    if (lut_ready) return;
+    for (int x = 0; x < SCREEN_W; x++) {
+        x_lut_640[x] = (uint16_t)((x * 640) / SCREEN_W);
+    }
+    for (int y = 0; y < SCREEN_H; y++) {
+        y_lut_363[y] = (uint16_t)((y * 363) / SCREEN_H);
+    }
+    lut_ready = 1;
+}
+
 static void apply_max_clocks(void) {
     scePowerSetArmClockFrequency(444);
     scePowerSetBusClockFrequency(222);
@@ -35,6 +50,8 @@ static int power_callback(int notifyId, int notifyCount, int powerInfo, void *co
 
 int vita_fb_init(void) {
     if (fb_base[0] != NULL) return 0;
+
+    init_scale_lut();
 
     /* Lock CPU to 444 MHz and Bus to 222 MHz for maximum software rendering speed */
     apply_max_clocks();
@@ -76,8 +93,21 @@ void vita_fb_present(const uint32_t *src_pixels, int src_w, int src_h) {
 
     uint32_t *dst = fb_base[back_idx];
 
-    if (src_w == 480 && src_h == 272) {
-        /* Crisp 2x integer scale (480x272 -> 960x544) directly into write-combined VRAM */
+    if (src_w == 640 && src_h == 363) {
+        /* Fast LUT-based 1.5x upscale (640x363 -> 960x544) directly to VRAM */
+        for (int y = 0; y < SCREEN_H; y++) {
+            const uint32_t *src_row = src_pixels + (y_lut_363[y] * 640);
+            uint32_t *dst_row = dst + (y * FB_STRIDE);
+            for (int x = 0; x < SCREEN_W; x += 3) {
+                int sx = (x * 2) / 3;
+                uint32_t p0 = src_row[sx];
+                uint32_t p1 = src_row[sx + 1];
+                dst_row[x]     = p0;
+                dst_row[x + 1] = p0;
+                dst_row[x + 2] = p1;
+            }
+        }
+    } else if (src_w == 480 && src_h == 272) {
         for (int y = 0; y < 272; y++) {
             const uint32_t *src_row = src_pixels + (y * 480);
             uint64_t *dst_row0 = (uint64_t *)(dst + (y * 2) * FB_STRIDE);
