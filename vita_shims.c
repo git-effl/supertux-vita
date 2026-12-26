@@ -1,7 +1,7 @@
 #include <string.h>
 #include <stddef.h>
 
-unsigned int _newlib_heap_size_user = 128 * 1024 * 1024;
+unsigned int _newlib_heap_size_user = 200 * 1024 * 1024;
 unsigned int sceUserMainThreadStackSize = 1024 * 1024;
 
 void sceShaccCgExtEnableExtensions(void) {}
