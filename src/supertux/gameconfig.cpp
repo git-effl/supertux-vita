@@ -29,15 +29,15 @@
 
 Config::Config() :
   profile(1),
-  fullscreen_size(960, 544),
+  fullscreen_size(480, 272),
   fullscreen_refresh_rate(60),
-  window_size(960, 544),
-  aspect_size(0, 0), // auto detect
+  window_size(480, 272),
+  aspect_size(480, 272),
   magnification(0.0f),
   use_fullscreen(true),
   video(VideoSystem::AUTO_VIDEO),
-  try_vsync(true),
-  show_fps(false),
+  try_vsync(false),
+  show_fps(true),
   sound_enabled(true),
   music_enabled(true),
   random_seed(0), // set by time(), by default (unless in config)
@@ -104,6 +104,12 @@ Config::load()
 
     config_video_lisp->get("magnification", magnification);
   }
+
+  // Force 480x272 internal software render resolution even if an old 960x544 config file exists on ux0:
+  fullscreen_size = Size(480, 272);
+  window_size = Size(480, 272);
+  aspect_size = Size(480, 272);
+  try_vsync = false;
 
   const lisp::Lisp* config_audio_lisp = config_lisp->get_lisp("audio");
   if(config_audio_lisp) {
