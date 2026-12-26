@@ -26,7 +26,7 @@ static int power_callback(int notifyId, int notifyCount, int powerInfo, void *co
     (void)notifyId;
     (void)notifyCount;
     (void)common;
-    if (powerInfo & (SCE_POWER_CB_APP_RESUME | SCE_POWER_CB_APP_RESUMED | SCE_POWER_CB_SYSTEM_WAKE)) {
+    if (powerInfo & (SCE_POWER_CB_APP_RESUME | SCE_POWER_CB_SYSTEM_RESUME)) {
         apply_max_clocks();
     }
     return 0;
