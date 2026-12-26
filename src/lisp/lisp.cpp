@@ -16,6 +16,7 @@
 
 #include "lisp/lisp.hpp"
 
+#include <stdint.h>
 #include <stdio.h>
 
 namespace lisp {
@@ -34,7 +35,13 @@ Lisp::~Lisp()
 const Lisp*
 Lisp::get_lisp(const char* name) const
 {
-  for(const Lisp* p = this; p != 0; p = p->get_cdr()) {
+  volatile uintptr_t self_addr = reinterpret_cast<uintptr_t>(this);
+  if (self_addr == 0)
+    return 0;
+
+  for(const Lisp* p = reinterpret_cast<const Lisp*>(self_addr); p != 0; p = p->get_cdr()) {
+    if (p->get_type() != TYPE_CONS)
+      break;
     const Lisp* child = p->get_car();
     if(!child || child->get_type() != TYPE_CONS)
       continue;
@@ -55,6 +62,9 @@ Lisp::get_lisp(const char* name) const
 void
 Lisp::print(int indent) const
 {
+  if (reinterpret_cast<volatile uintptr_t>(this) == 0)
+    return;
+
   for(int i = 0; i < indent; ++i)
     printf(" ");
 
