@@ -1,8 +1,9 @@
 #include <string.h>
 #include <stddef.h>
+#include <stdint.h>
 
-unsigned int _newlib_heap_size_user = 200 * 1024 * 1024;
-unsigned int sceUserMainThreadStackSize = 1024 * 1024;
+unsigned int _newlib_heap_size_user = 216 * 1024 * 1024;
+unsigned int sceUserMainThreadStackSize = 4 * 1024 * 1024;
 
 void sceShaccCgExtEnableExtensions(void) {}
 void sceShaccCgExtDisableExtensions(void) {}
@@ -68,9 +69,28 @@ void sceGxmSetFrontStencilRef(void *c, unsigned char r) { (void)c;(void)r; }
 int sceGxmSetYuvProfile(void *c, unsigned int i, int p) { (void)c;(void)i;(void)p; return 0; }
 int sceGxmDisplayQueueAddEntry(void *os, void *ns, const void *cd) { (void)os;(void)ns;(void)cd; return 0; }
 void sceGxmFinish(void *c) { (void)c; }
+
+/* Extra stubs required by SDL_render_vita_gxm_tools.c.obj & SDL_render_vita_gxm_memory.c.obj */
+void* sceGxmProgramFindParameterByName(const void* program, const char* name) { (void)program; (void)name; return NULL; }
+uint32_t sceGxmProgramParameterGetResourceIndex(const void* param) { (void)param; return 0; }
+int sceGxmDisplayQueueFinish(void) { return 0; }
+void* sceGxmTextureGetData(const void* texture) { (void)texture; return NULL; }
+int sceGxmTextureGetFormat(const void* texture) { (void)texture; return 0; }
+int sceGxmTextureInitLinear(void* texture, const void* data, int texFormat, unsigned int width, unsigned int height, unsigned int mipCount) {
+    (void)texture; (void)data; (void)texFormat; (void)width; (void)height; (void)mipCount; return 0;
+}
+int sceGxmTextureSetMinFilter(void* texture, int minFilter) { (void)texture; (void)minFilter; return 0; }
+int sceGxmTextureSetMagFilter(void* texture, int magFilter) { (void)texture; (void)magFilter; return 0; }
+int sceGxmMapMemory(void* base, size_t size, int attr) { (void)base; (void)size; (void)attr; return 0; }
+int sceGxmUnmapMemory(void* base) { (void)base; return 0; }
+int sceGxmMapVertexUsseMemory(void* base, size_t size, unsigned int* offset) { (void)base; (void)size; (void)offset; return 0; }
+int sceGxmUnmapVertexUsseMemory(void* base) { (void)base; return 0; }
+int sceGxmMapFragmentUsseMemory(void* base, size_t size, unsigned int* offset) { (void)base; (void)size; (void)offset; return 0; }
+int sceGxmUnmapFragmentUsseMemory(void* base) { (void)base; return 0; }
 #ifdef __cplusplus
 }
 #endif
+
 int vglInitExtended(int a, int b, int c, int d, int e) { (void)a;(void)b;(void)c;(void)d;(void)e; return 0; }
 void vglSwapBuffers(unsigned char a) { (void)a; }
 void *vglGetProcAddress(const char *a) { (void)a; return 0; }
