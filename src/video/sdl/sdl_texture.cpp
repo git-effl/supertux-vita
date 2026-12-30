@@ -73,27 +73,32 @@ SDLTexture::SDLTexture(SDL_Surface* image) :
   SDL_Surface* converted = SDL_ConvertSurfaceFormat(image, SDL_PIXELFORMAT_ABGR8888, 0);
   SDL_Surface* working = converted ? converted : image;
 
-  // Automatically downscale oversized backgrounds, title logos, and cutscene/UI art to fit 480x272
-  // while leaving small 32x32 world tiles and character sprites intact so tilemaps never break.
+  // Scale down non-tile artwork (>64px) by 0.65x and clamp anything larger than 480x272
+  // so title logos, cutscene portraits, and large UI graphics fit comfortably on 480x272.
   const int max_w = 480;
   const int max_h = 272;
   SDL_Surface* scaled = nullptr;
 
-  if (working->w > max_w || working->h > max_h)
+  if (working->w > 64 || working->h > 64)
   {
-    float scale_x = static_cast<float>(max_w) / static_cast<float>(working->w);
-    float scale_y = static_cast<float>(max_h) / static_cast<float>(working->h);
-    float scale = std::min(scale_x, scale_y);
+    float scale = 0.65f;
+    if (working->w * scale > max_w)
+      scale = static_cast<float>(max_w) / static_cast<float>(working->w);
+    if (working->h * scale > max_h)
+      scale = std::min(scale, static_cast<float>(max_h) / static_cast<float>(working->h));
 
     int new_w = std::max(1, static_cast<int>(working->w * scale));
     int new_h = std::max(1, static_cast<int>(working->h * scale));
 
-    scaled = vita_scale_surface_nearest(working, new_w, new_h);
-    if (scaled)
+    if (new_w != working->w || new_h != working->h)
     {
-      m_width = new_w;
-      m_height = new_h;
-      working = scaled;
+      scaled = vita_scale_surface_nearest(working, new_w, new_h);
+      if (scaled)
+      {
+        m_width = new_w;
+        m_height = new_h;
+        working = scaled;
+      }
     }
   }
 
