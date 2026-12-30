@@ -38,7 +38,7 @@
 
 static const float MENU_REPEAT_INITIAL = 0.4f;
 static const float MENU_REPEAT_RATE    = 0.1f;
-static const int   VITA_ITEM_HEIGHT    = 15;
+static const int   VITA_ITEM_HEIGHT    = 20;
 
 Menu::Menu() :
   pos(),
@@ -158,9 +158,9 @@ void
 Menu::process_input()
 {
   int menu_height = (int) get_height();
-  if (menu_height > SCREEN_HEIGHT - 12)
+  if (menu_height > SCREEN_HEIGHT - 24)
   {
-    int scroll_offset = (menu_height - (SCREEN_HEIGHT - 12)) / 2 + 12;
+    int scroll_offset = (menu_height - (SCREEN_HEIGHT - 24)) / 2 + 16;
     pos.y = SCREEN_HEIGHT/2 - scroll_offset * ((float(active_item) / (items.size()-1)) - 0.5f) * 2.0f;
   }
 
@@ -222,7 +222,6 @@ Menu::process_input()
 
   process_action(menuaction);
 }
-
 void
 Menu::process_action(MenuAction menuaction)
 {
@@ -285,15 +284,15 @@ Menu::draw_item(DrawingContext& context, int index)
   {
     float half_h = VITA_ITEM_HEIGHT / 2.0f;
     float blink = (sinf(real_time * M_PI * 1.0f)/2.0f + 0.5f) * 0.5f + 0.25f;
-    context.draw_filled_rect(Rectf(Vector(pos.x - menu_width/2 + 4 - 1, y_pos - half_h - 1),
-                                   Vector(pos.x + menu_width/2 - 4 + 1, y_pos + half_h + 1)),
+    context.draw_filled_rect(Rectf(Vector(pos.x - menu_width/2 + 8 - 2, y_pos - half_h - 1),
+                                   Vector(pos.x + menu_width/2 - 8 + 2, y_pos + half_h + 1)),
                              Color(1.0f, 1.0f, 1.0f, blink),
-                             7.0f,
+                             10.0f,
                              LAYER_GUI-10);
-    context.draw_filled_rect(Rectf(Vector(pos.x - menu_width/2 + 4, y_pos - half_h),
-                                   Vector(pos.x + menu_width/2 - 4, y_pos + half_h)),
+    context.draw_filled_rect(Rectf(Vector(pos.x - menu_width/2 + 8, y_pos - half_h),
+                                   Vector(pos.x + menu_width/2 - 8, y_pos + half_h)),
                              Color(1.0f, 1.0f, 1.0f, 0.5f),
-                             6.0f,
+                             8.0f,
                              LAYER_GUI-10);
   }
 }
@@ -309,8 +308,8 @@ Menu::get_width() const
       menu_width = w;
   }
 
-  float total = menu_width + 12;
-  return (total > SCREEN_WIDTH - 10) ? (SCREEN_WIDTH - 10) : total;
+  float total = menu_width + 20;
+  return (total > SCREEN_WIDTH - 16) ? (SCREEN_WIDTH - 16) : total;
 }
 
 float
@@ -334,24 +333,27 @@ Menu::draw(DrawingContext& context)
     int text_width  = (int) Resources::small_font->get_text_width(items[active_item]->help);
     int text_height = (int) Resources::small_font->get_text_height(items[active_item]->help);
 
-    Rectf text_rect(pos.x - text_width/2 - 4,
-                   SCREEN_HEIGHT - 16 - text_height/2 - 2,
-                   pos.x + text_width/2 + 4,
-                   SCREEN_HEIGHT - 16 + text_height/2 + 2);
+    if (text_width > SCREEN_WIDTH - 24)
+      text_width = SCREEN_WIDTH - 24;
+
+    Rectf text_rect(pos.x - text_width/2 - 6,
+                   SCREEN_HEIGHT - 22 - text_height/2 - 2,
+                   pos.x + text_width/2 + 6,
+                   SCREEN_HEIGHT - 22 + text_height/2 + 2);
 
     context.draw_filled_rect(Rectf(text_rect.p1 - Vector(2,2),
                                    text_rect.p2 + Vector(2,2)),
                              Color(0.2f, 0.3f, 0.4f, 0.8f),
-                             6.0f,
+                             8.0f,
                              LAYER_GUI-10);
 
     context.draw_filled_rect(text_rect,
                              Color(0.6f, 0.7f, 0.8f, 0.5f),
-                             6.0f,
+                             8.0f,
                              LAYER_GUI-10);
 
     context.draw_text(Resources::small_font, items[active_item]->help,
-                      Vector(pos.x, SCREEN_HEIGHT - 16 - text_height/2),
+                      Vector(pos.x, SCREEN_HEIGHT - 22 - text_height/2),
                       ALIGN_CENTER, LAYER_GUI);
   }
 
@@ -427,10 +429,9 @@ Menu::event(const SDL_Event& ev)
          y > pos.y - get_height()/2 &&
          y < pos.y + get_height()/2)
       {
-        int new_active_item
-          = static_cast<int> ((y - (pos.y - get_height()/2)) / VITA_ITEM_HEIGHT);
+        int new_active_item = int((y - (pos.y - get_height()/2)) / VITA_ITEM_HEIGHT);
 
-        if (new_active_item >= 0 && new_active_item < (int)items.size() && !items[new_active_item]->skippable())
+        if (new_active_item >= 0 && new_active_item < int(items.size()) && !items[new_active_item]->skippable())
           active_item = new_active_item;
 
         if(MouseCursor::current())
