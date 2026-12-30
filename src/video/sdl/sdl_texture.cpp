@@ -26,7 +26,41 @@
 #include "math/random_generator.hpp"
 
 #include <assert.h>
+#include <algorithm>
 #include <SDL.h>
+
+namespace {
+
+SDL_Surface* vita_scale_surface_nearest(SDL_Surface* src, int dst_w, int dst_h)
+{
+  if (!src || dst_w <= 0 || dst_h <= 0)
+    return nullptr;
+
+  SDL_Surface* dst = SDL_CreateRGBSurfaceWithFormat(0, dst_w, dst_h, 32, SDL_PIXELFORMAT_ABGR8888);
+  if (!dst)
+    return nullptr;
+
+  const uint32_t* src_pixels = static_cast<const uint32_t*>(src->pixels);
+  uint32_t* dst_pixels = static_cast<uint32_t*>(dst->pixels);
+  const int src_pitch = src->pitch / 4;
+  const int dst_pitch = dst->pitch / 4;
+
+  for (int y = 0; y < dst_h; ++y)
+  {
+    int sy = (y * src->h) / dst_h;
+    const uint32_t* srow = src_pixels + sy * src_pitch;
+    uint32_t* drow = dst_pixels + y * dst_pitch;
+    for (int x = 0; x < dst_w; ++x)
+    {
+      int sx = (x * src->w) / dst_w;
+      drow[x] = srow[sx];
+    }
+  }
+
+  return dst;
+}
+
+} // namespace
 
 SDLTexture::SDLTexture(SDL_Surface* image) :
   m_texture(),
@@ -37,15 +71,38 @@ SDLTexture::SDLTexture(SDL_Surface* image) :
   bool has_alpha = (image->format->Amask != 0) || (SDL_HasColorKey(image) == SDL_TRUE);
 
   SDL_Surface* converted = SDL_ConvertSurfaceFormat(image, SDL_PIXELFORMAT_ABGR8888, 0);
+  SDL_Surface* working = converted ? converted : image;
+
+  // Automatically downscale oversized backgrounds, title logos, and cutscene/UI art to fit 480x272
+  // while leaving small 32x32 world tiles and character sprites intact so tilemaps never break.
+  const int max_w = 480;
+  const int max_h = 272;
+  SDL_Surface* scaled = nullptr;
+
+  if (working->w > max_w || working->h > max_h)
+  {
+    float scale_x = static_cast<float>(max_w) / static_cast<float>(working->w);
+    float scale_y = static_cast<float>(max_h) / static_cast<float>(working->h);
+    float scale = std::min(scale_x, scale_y);
+
+    int new_w = std::max(1, static_cast<int>(working->w * scale));
+    int new_h = std::max(1, static_cast<int>(working->h * scale));
+
+    scaled = vita_scale_surface_nearest(working, new_w, new_h);
+    if (scaled)
+    {
+      m_width = new_w;
+      m_height = new_h;
+      working = scaled;
+    }
+  }
+
+  m_texture = SDL_CreateTextureFromSurface(renderer, working);
+
+  if (scaled)
+    SDL_FreeSurface(scaled);
   if (converted)
-  {
-    m_texture = SDL_CreateTextureFromSurface(renderer, converted);
     SDL_FreeSurface(converted);
-  }
-  else
-  {
-    m_texture = SDL_CreateTextureFromSurface(renderer, image);
-  }
 
   if (!m_texture)
   {
