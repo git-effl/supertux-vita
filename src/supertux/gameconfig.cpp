@@ -29,7 +29,7 @@
 
 Config::Config() :
   profile(1),
-  fullscreen_size(480, 272),
+  fullscreen_size(960, 544),
   fullscreen_refresh_rate(60),
   window_size(480, 272),
   aspect_size(480, 272),
