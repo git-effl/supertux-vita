@@ -38,12 +38,12 @@ SDLRenderer::SDLRenderer() :
   m_window(),
   m_renderer(),
   m_viewport(),
-  m_desktop_size(640, 363),
+  m_desktop_size(480, 272),
   m_scale(1.0f, 1.0f)
 {
-  log_info << "creating SDLRenderer (Vita 640x363 -> 960x544 1.5x widescreen)" << std::endl;
-  int width  = 640;
-  int height = 363;
+  log_info << "creating SDLRenderer" << std::endl;
+  int width  = 480;
+  int height = 272;
 
   SCREEN_WIDTH = width;
   SCREEN_HEIGHT = height;
