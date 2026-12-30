@@ -16,8 +16,8 @@ static uint32_t *fb_base[2] = { NULL, NULL };
 static int back_idx = 0;
 static int power_cb_id = -1;
 
-static uint16_t x_lut_480[SCREEN_W];
-static uint16_t y_lut_272[SCREEN_H];
+static uint16_t x_lut_640[SCREEN_W];
+static uint16_t y_lut_363[SCREEN_H];
 static int lut_ready = 0;
 
 static void init_scale_lut(void) {
@@ -108,6 +108,7 @@ void vita_fb_present(const uint32_t *src_pixels, int src_w, int src_h) {
             }
         }
     } else if (src_w == 480 && src_h == 272) {
+        /* Fast 64-bit word-doubled 2x integer scale (480x272 -> 960x544) directly to VRAM */
         for (int y = 0; y < 272; y++) {
             const uint32_t *src_row = src_pixels + (y * 480);
             uint64_t *dst_row0 = (uint64_t *)(dst + (y * 2) * FB_STRIDE);
