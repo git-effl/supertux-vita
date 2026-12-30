@@ -15,6 +15,22 @@
 //  along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 
+//  SuperTux -  A Jump'n Run
+//  Copyright (C) 2006 Matthias Braun <matze@braunis.de>
+//
+//  This program is free software: you can redistribute it and/or modify
+//  it under the terms of the GNU General Public License as published by
+//  the Free Software Foundation, either version 3 of the License, or
+//  (at your option) any later version.
+//
+//  This program is distributed in the hope that it will be useful,
+//  but WITHOUT ANY WARRANTY; without even the implied warranty of
+//  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+//  GNU General Public License for more details.
+//
+//  You should have received a copy of the GNU General Public License
+//  along with this program.  If not, see <http://gnu.org>.
+
 #include "supertux/gameconfig.hpp"
 
 #include <stdexcept>
@@ -30,10 +46,10 @@
 
 Config::Config() :
   profile(1),
-  fullscreen_size(960, 544),
+  fullscreen_size(640, 363),
   fullscreen_refresh_rate(60),
-  window_size(960, 544),
-  aspect_size(960, 544),
+  window_size(640, 363),
+  aspect_size(640, 363),
   magnification(0.0f),
   use_fullscreen(true),
   video(VideoSystem::AUTO_VIDEO),
@@ -41,7 +57,7 @@ Config::Config() :
   show_fps(true),
   sound_enabled(true),
   music_enabled(true),
-  random_seed(0), // set by time(), by default (unless in config)
+  random_seed(0),
   start_level(),
   enable_script_debugger(false),
   start_demo(),
@@ -52,7 +68,7 @@ Config::Config() :
   addons(),
   developer_mode(false),
   christmas_mode(false),
-  transitions_enabled(true)
+  transitions_enabled(false)
 {
 }
 
@@ -106,11 +122,11 @@ Config::load()
     config_video_lisp->get("magnification", magnification);
   }
 
-  // Keep 960x544 virtual layout (wide camera & full menus) rendered onto a 480x272 fast surface
-  fullscreen_size = Size(960, 544);
-  window_size = Size(960, 544);
-  aspect_size = Size(960, 544);
+  fullscreen_size = Size(640, 363);
+  window_size = Size(640, 363);
+  aspect_size = Size(640, 363);
   try_vsync = false;
+  transitions_enabled = false;
 
   const lisp::Lisp* config_audio_lisp = config_lisp->get_lisp("audio");
   if(config_audio_lisp) {
@@ -225,4 +241,3 @@ Config::save()
 }
 
 /* EOF */
-
