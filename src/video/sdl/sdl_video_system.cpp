@@ -74,8 +74,7 @@ SDLVideoSystem::resize(int w, int h)
 {
   (void)w;
   (void)h;
-  // Keep 960x544 virtual layout (rendered 0.5x onto the 480x272 physical surface)
-  m_renderer->resize(960, 544);
+  m_renderer->resize(640, 363);
   m_lightmap.reset(new SDLLightmap);
 }
 
