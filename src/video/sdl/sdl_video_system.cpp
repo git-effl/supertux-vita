@@ -74,8 +74,8 @@ SDLVideoSystem::resize(int w, int h)
 {
   
   if (w <= 0 || h <= 0 || w > 480 || h > 272) {
-    w = 640;
-    h = 363;
+    w = 480;
+    h = 272;
   }
   m_renderer->resize(w, h);
   m_lightmap.reset(new SDLLightmap);
