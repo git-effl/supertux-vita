@@ -43,11 +43,11 @@ Resources::Resources()
                                  "images/engine/menu/mousecursor-link.png");
   MouseCursor::set_current(mouse_cursor);
 
-  // Load global images:
-  fixed_font.reset(new Font(Font::FIXED, "fonts/white.stf"));
-  normal_font.reset(new Font(Font::VARIABLE, "fonts/white.stf"));
+  // Smallest clean font & shadow sizes for 480x272 Vita canvas
+  fixed_font.reset(new Font(Font::FIXED, "fonts/white-small.stf", 1));
+  normal_font.reset(new Font(Font::VARIABLE, "fonts/white-small.stf", 1));
   small_font.reset(new Font(Font::VARIABLE, "fonts/white-small.stf", 1));
-  big_font.reset(new Font(Font::VARIABLE, "fonts/white-big.stf", 3));
+  big_font.reset(new Font(Font::VARIABLE, "fonts/white-small.stf", 1));
 
   /* Load menu images */
   checkbox = Surface::create("images/engine/menu/checkbox-unchecked.png");
@@ -59,20 +59,17 @@ Resources::Resources()
 
 Resources::~Resources()
 {
-  // Free menu images
   checkbox.reset();
   checkbox_checked.reset();
   back.reset();
   arrow_left.reset();
   arrow_right.reset();
 
-  // Free global images:
   fixed_font.reset();
   normal_font.reset();
   small_font.reset();
   big_font.reset();
 
-  /* Free mouse-cursor */
   if(mouse_cursor != NULL)
   {
     delete mouse_cursor;
