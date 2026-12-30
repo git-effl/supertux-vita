@@ -15,65 +15,114 @@
 //  You should have received a copy of the GNU General Public License
 //  along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-#include "supertux/resources.hpp"
 
-#include "gui/mousecursor.hpp"
-#include "sprite/sprite_manager.hpp"
-#include "supertux/player_status.hpp"
-#include "video/font.hpp"
+#include <config.h>
 
-MouseCursor* Resources::mouse_cursor = NULL;
+#include "supertux/gameconfig.hpp"
+#include "supertux/globals.hpp"
+#include "video/color.hpp"
+#include "video/sdl/sdl_texture.hpp"
+#include "video/sdl/sdl_renderer.hpp"
+#include "util/log.hpp"
+#include "math/random_generator.hpp"
 
-FontPtr Resources::fixed_font;
-FontPtr Resources::normal_font;
-FontPtr Resources::small_font;
-FontPtr Resources::big_font;
+#include <assert.h>
+#include <algorithm>
+#include <SDL.h>
 
-SurfacePtr Resources::checkbox;
-SurfacePtr Resources::checkbox_checked;
-SurfacePtr Resources::back;
-SurfacePtr Resources::arrow_left;
-SurfacePtr Resources::arrow_right;
+namespace {
 
-Resources::Resources()
+SDL_Surface* vita_scale_surface_nearest(SDL_Surface* src, int dst_w, int dst_h)
 {
-  // Load the mouse-cursor
-  mouse_cursor = new MouseCursor("images/engine/menu/mousecursor.png",
-                                 "images/engine/menu/mousecursor-click.png",
-                                 "images/engine/menu/mousecursor-link.png");
-  MouseCursor::set_current(mouse_cursor);
+  if (!src || dst_w <= 0 || dst_h <= 0)
+    return nullptr;
 
-  // Smallest clean font & shadow sizes for 480x272 Vita canvas
-  fixed_font.reset(new Font(Font::FIXED, "fonts/white-small.stf", 1));
-  normal_font.reset(new Font(Font::VARIABLE, "fonts/white-small.stf", 1));
-  small_font.reset(new Font(Font::VARIABLE, "fonts/white-small.stf", 1));
-  big_font.reset(new Font(Font::VARIABLE, "fonts/white-small.stf", 1));
+  SDL_Surface* dst = SDL_CreateRGBSurfaceWithFormat(0, dst_w, dst_h, 32, SDL_PIXELFORMAT_ABGR8888);
+  if (!dst)
+    return nullptr;
 
-  /* Load menu images */
-  checkbox = Surface::create("images/engine/menu/checkbox-unchecked.png");
-  checkbox_checked = Surface::create("images/engine/menu/checkbox-checked.png");
-  back = Surface::create("images/engine/menu/arrow-back.png");
-  arrow_left = Surface::create("images/engine/menu/arrow-left.png");
-  arrow_right = Surface::create("images/engine/menu/arrow-right.png");
+  const uint32_t* src_pixels = static_cast<const uint32_t*>(src->pixels);
+  uint32_t* dst_pixels = static_cast<uint32_t*>(dst->pixels);
+  const int src_pitch = src->pitch / 4;
+  const int dst_pitch = dst->pitch / 4;
+
+  for (int y = 0; y < dst_h; ++y)
+  {
+    int sy = (y * src->h) / dst_h;
+    const uint32_t* srow = src_pixels + sy * src_pitch;
+    uint32_t* drow = dst_pixels + y * dst_pitch;
+    for (int x = 0; x < dst_w; ++x)
+    {
+      int sx = (x * src->w) / dst_w;
+      drow[x] = srow[sx];
+    }
+  }
+
+  return dst;
 }
 
-Resources::~Resources()
+} // namespace
+
+SDLTexture::SDLTexture(SDL_Surface* image) :
+  m_texture(),
+  m_width(image->w),
+  m_height(image->h)
 {
-  checkbox.reset();
-  checkbox_checked.reset();
-  back.reset();
-  arrow_left.reset();
-  arrow_right.reset();
+  SDL_Renderer* renderer = static_cast<SDLRenderer&>(VideoSystem::current()->get_renderer()).get_sdl_renderer();
+  bool has_alpha = (image->format->Amask != 0) || (SDL_HasColorKey(image) == SDL_TRUE);
 
-  fixed_font.reset();
-  normal_font.reset();
-  small_font.reset();
-  big_font.reset();
+  SDL_Surface* converted = SDL_ConvertSurfaceFormat(image, SDL_PIXELFORMAT_ABGR8888, 0);
+  SDL_Surface* working = converted ? converted : image;
 
-  if(mouse_cursor != NULL)
+  // Scale down non-tile artwork (>64px) by 0.65x and clamp anything larger than 480x272
+  // so title logos, cutscene portraits, and large UI graphics fit comfortably on 480x272.
+  const int max_w = 480;
+  const int max_h = 272;
+  SDL_Surface* scaled = nullptr;
+
+  if (working->w > 64 || working->h > 64)
   {
-    delete mouse_cursor;
+    float scale = 0.65f;
+    if (working->w * scale > max_w)
+      scale = static_cast<float>(max_w) / static_cast<float>(working->w);
+    if (working->h * scale > max_h)
+      scale = std::min(scale, static_cast<float>(max_h) / static_cast<float>(working->h));
+
+    int new_w = std::max(1, static_cast<int>(working->w * scale));
+    int new_h = std::max(1, static_cast<int>(working->h * scale));
+
+    if (new_w != working->w || new_h != working->h)
+    {
+      scaled = vita_scale_surface_nearest(working, new_w, new_h);
+      if (scaled)
+      {
+        m_width = new_w;
+        m_height = new_h;
+        working = scaled;
+      }
+    }
   }
+
+  m_texture = SDL_CreateTextureFromSurface(renderer, working);
+
+  if (scaled)
+    SDL_FreeSurface(scaled);
+  if (converted)
+    SDL_FreeSurface(converted);
+
+  if (!m_texture)
+  {
+    std::ostringstream msg;
+    msg << "couldn't create texture: " << SDL_GetError();
+    throw std::runtime_error(msg.str());
+  }
+
+  SDL_SetTextureBlendMode(m_texture, has_alpha ? SDL_BLENDMODE_BLEND : SDL_BLENDMODE_NONE);
+}
+
+SDLTexture::~SDLTexture()
+{
+  SDL_DestroyTexture(m_texture);
 }
 
 /* EOF */
