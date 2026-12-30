@@ -14,6 +14,7 @@
 //  You should have received a copy of the GNU General Public License
 //  along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
+
 #include "supertux/gameconfig.hpp"
 
 #include <stdexcept>
@@ -31,8 +32,8 @@ Config::Config() :
   profile(1),
   fullscreen_size(960, 544),
   fullscreen_refresh_rate(60),
-  window_size(480, 272),
-  aspect_size(480, 272),
+  window_size(960, 544),
+  aspect_size(960, 544),
   magnification(0.0f),
   use_fullscreen(true),
   video(VideoSystem::AUTO_VIDEO),
@@ -105,10 +106,10 @@ Config::load()
     config_video_lisp->get("magnification", magnification);
   }
 
-  // Force 480x272 internal software render resolution even if an old 960x544 config file exists on ux0:
-  fullscreen_size = Size(480, 272);
-  window_size = Size(480, 272);
-  aspect_size = Size(480, 272);
+  // Keep 960x544 virtual layout (wide camera & full menus) rendered onto a 480x272 fast surface
+  fullscreen_size = Size(960, 544);
+  window_size = Size(960, 544);
+  aspect_size = Size(960, 544);
   try_vsync = false;
 
   const lisp::Lisp* config_audio_lisp = config_lisp->get_lisp("audio");
@@ -224,3 +225,4 @@ Config::save()
 }
 
 /* EOF */
+
