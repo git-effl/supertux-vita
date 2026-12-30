@@ -16,7 +16,7 @@ static uint32_t *fb_base[2] = { NULL, NULL };
 static int back_idx = 0;
 static int power_cb_id = -1;
 
-static uint16_t x_lut_420[SCREEN_W];
+static uint16_t x_lut_480[SCREEN_W];
 static uint16_t y_lut_272[SCREEN_H];
 static int lut_ready = 0;
 
