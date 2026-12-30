@@ -38,36 +38,36 @@ SDLRenderer::SDLRenderer() :
   m_window(),
   m_renderer(),
   m_viewport(),
-  m_desktop_size(960, 544),
-  m_scale(0.5f, 0.5f)
+  m_desktop_size(640, 363),
+  m_scale(1.0f, 1.0f)
 {
-  log_info << "creating SDLRenderer (960x544 logical -> 480x272 fast surface -> 960x544 VRAM)" << std::endl;
+  log_info << "creating SDLRenderer (Vita 1:1 640x363 -> 960x544 VRAM)" << std::endl;
 
-  SCREEN_WIDTH = 960;
-  SCREEN_HEIGHT = 544;
+  SCREEN_WIDTH = 640;
+  SCREEN_HEIGHT = 363;
 
   m_viewport.x = 0;
   m_viewport.y = 0;
-  m_viewport.w = 480;
-  m_viewport.h = 272;
+  m_viewport.w = 640;
+  m_viewport.h = 363;
 
-  /* Keep "0" (nearest-neighbor) so 0.5x software blits run fast without CPU bilinear filtering */
+  /* 1:1 nearest-neighbor keeps SDL2 on the fast NEON blit path */
   SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "0");
 
   vita_fb_init();
-  g_vita_cpu_surf = SDL_CreateRGBSurfaceWithFormat(0, 480, 272, 32, SDL_PIXELFORMAT_ABGR8888);
+  g_vita_cpu_surf = SDL_CreateRGBSurfaceWithFormat(0, 640, 363, 32, SDL_PIXELFORMAT_ABGR8888);
   m_window = nullptr;
   m_renderer = g_vita_cpu_surf ? SDL_CreateSoftwareRenderer(g_vita_cpu_surf) : nullptr;
   int ret = m_renderer ? 0 : -1;
 
   if(ret != 0) {
     std::stringstream msg;
-    msg << "Couldn't set video mode (960x544 -> 480x272): " << SDL_GetError();
+    msg << "Couldn't set video mode (640x363): " << SDL_GetError();
     throw std::runtime_error(msg.str());
   }
 
-  g_config->window_size = Size(960, 544);
-  g_config->fullscreen_size = Size(960, 544);
+  g_config->window_size = Size(640, 363);
+  g_config->fullscreen_size = Size(640, 363);
   apply_config();
 }
 
@@ -82,7 +82,7 @@ SDLRenderer::~SDLRenderer()
 void
 SDLRenderer::start_draw()
 {
-  SDL_RenderSetScale(m_renderer, m_scale.x, m_scale.y);
+  SDL_RenderSetScale(m_renderer, 1.0f, 1.0f);
 }
 
 void
@@ -193,7 +193,9 @@ SDLRenderer::flip()
 void
 SDLRenderer::resize(int w , int h)
 {
-  g_config->window_size = Size(960, 544);
+  (void)w;
+  (void)h;
+  g_config->window_size = Size(640, 363);
   apply_config();
 }
 
@@ -206,18 +208,17 @@ SDLRenderer::apply_video_mode()
 void
 SDLRenderer::apply_viewport()
 {
-  /* 960x544 logical camera/UI mapped 0.5x onto the 480x272 physical software surface */
-  m_scale.x = 0.5f;
-  m_scale.y = 0.5f;
+  m_scale.x = 1.0f;
+  m_scale.y = 1.0f;
   m_viewport.x = 0;
   m_viewport.y = 0;
-  m_viewport.w = 480;
-  m_viewport.h = 272;
-  SCREEN_WIDTH = 960;
-  SCREEN_HEIGHT = 544;
+  m_viewport.w = 640;
+  m_viewport.h = 363;
+  SCREEN_WIDTH = 640;
+  SCREEN_HEIGHT = 363;
 
   SDL_RenderSetViewport(m_renderer, &m_viewport);
-  SDL_RenderSetScale(m_renderer, m_scale.x, m_scale.y);
+  SDL_RenderSetScale(m_renderer, 1.0f, 1.0f);
 }
 
 void
@@ -242,7 +243,5 @@ SDLRenderer::set_gamma(float gamma)
   SDL_CalculateGammaRamp(gamma, ramp);
   SDL_SetWindowGammaRamp(m_window, ramp, ramp, ramp);
 }
-
-/* EOF */
 
 /* EOF */
