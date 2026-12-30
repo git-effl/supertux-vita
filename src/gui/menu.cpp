@@ -20,7 +20,6 @@
 #include <stdexcept>
 
 #define INCLUDE_MENU_ITEMS
-// This causes the #include "gui/menu_item.hpp" to include all menu items too.
 
 #include "control/input_manager.hpp"
 #include "gui/menu_item.hpp"
@@ -39,6 +38,7 @@
 
 static const float MENU_REPEAT_INITIAL = 0.4f;
 static const float MENU_REPEAT_RATE    = 0.1f;
+static const int   VITA_ITEM_HEIGHT    = 15;
 
 Menu::Menu() :
   pos(),
@@ -69,17 +69,11 @@ Menu::set_center_pos(float x, float y)
   pos.y = y;
 }
 
-/* Add an item to a menu */
 MenuItem*
 Menu::add_item(std::unique_ptr<MenuItem> new_item)
 {
   items.push_back(std::move(new_item));
   MenuItem* item = items.back().get();
-
-  /* If a new menu is being built, the active item shouldn't be set to
-   * something that isn't selectable. Set the active_item to the first
-   * selectable item added.
-   */
 
   if (active_item == -1 && !item->skippable())
   {
@@ -164,15 +158,15 @@ void
 Menu::process_input()
 {
   int menu_height = (int) get_height();
-  if (menu_height > SCREEN_HEIGHT)
-  { // Scrolling
-    int scroll_offset = (menu_height - SCREEN_HEIGHT) / 2 + 32;
+  if (menu_height > SCREEN_HEIGHT - 12)
+  {
+    int scroll_offset = (menu_height - (SCREEN_HEIGHT - 12)) / 2 + 12;
     pos.y = SCREEN_HEIGHT/2 - scroll_offset * ((float(active_item) / (items.size()-1)) - 0.5f) * 2.0f;
   }
 
   MenuAction menuaction = MENU_ACTION_NONE;
   Controller* controller = InputManager::current()->get_controller();
-  /** check main input controller... */
+
   if(controller->pressed(Controller::UP)) {
     menuaction = MENU_ACTION_UP;
     menu_repeat_time = real_time + MENU_REPEAT_INITIAL;
@@ -226,9 +220,6 @@ Menu::process_input()
   if(items.size() == 0)
     return;
 
-  // The menu_action() call can pop() the menu from the stack and thus
-  // delete it, so it's important that no further member variables are
-  // accessed after this call
   process_action(menuaction);
 }
 
@@ -261,7 +252,6 @@ Menu::process_action(MenuAction menuaction)
     case MENU_ACTION_BACK:
       MenuManager::instance().pop_menu();
       return;
-      break;
 
     default:
       break;
@@ -276,7 +266,6 @@ Menu::process_action(MenuAction menuaction)
   if(menuaction == MENU_ACTION_HIT) {
     menu_action(items[active_item].get());
   }
-
 }
 
 void
@@ -288,22 +277,23 @@ Menu::draw_item(DrawingContext& context, int index)
   MenuItem* pitem = items[index].get();
 
   float x_pos       = pos.x - menu_width/2;
-  float y_pos       = pos.y + 24*index - menu_height/2 + 12;
+  float y_pos       = pos.y + VITA_ITEM_HEIGHT*index - menu_height/2 + (VITA_ITEM_HEIGHT/2);
 
   pitem->draw(context, Vector(x_pos, y_pos), menu_width, active_item == index);
 
   if(active_item == index)
   {
+    float half_h = VITA_ITEM_HEIGHT / 2.0f;
     float blink = (sinf(real_time * M_PI * 1.0f)/2.0f + 0.5f) * 0.5f + 0.25f;
-    context.draw_filled_rect(Rectf(Vector(pos.x - menu_width/2 + 10 - 2, y_pos - 12 - 2),
-                                   Vector(pos.x + menu_width/2 - 10 + 2, y_pos + 12 + 2)),
+    context.draw_filled_rect(Rectf(Vector(pos.x - menu_width/2 + 4 - 1, y_pos - half_h - 1),
+                                   Vector(pos.x + menu_width/2 - 4 + 1, y_pos + half_h + 1)),
                              Color(1.0f, 1.0f, 1.0f, blink),
-                             14.0f,
+                             7.0f,
                              LAYER_GUI-10);
-    context.draw_filled_rect(Rectf(Vector(pos.x - menu_width/2 + 10, y_pos - 12),
-                                   Vector(pos.x + menu_width/2 - 10, y_pos + 12)),
+    context.draw_filled_rect(Rectf(Vector(pos.x - menu_width/2 + 4, y_pos - half_h),
+                                   Vector(pos.x + menu_width/2 - 4, y_pos + half_h)),
                              Color(1.0f, 1.0f, 1.0f, 0.5f),
-                             12.0f,
+                             6.0f,
                              LAYER_GUI-10);
   }
 }
@@ -311,8 +301,6 @@ Menu::draw_item(DrawingContext& context, int index)
 float
 Menu::get_width() const
 {
-  /* The width of the menu has to be more than the width of the text
-     with the most characters */
   float menu_width = 0;
   for(unsigned int i = 0; i < items.size(); ++i)
   {
@@ -321,13 +309,14 @@ Menu::get_width() const
       menu_width = w;
   }
 
-  return menu_width + 24;
+  float total = menu_width + 12;
+  return (total > SCREEN_WIDTH - 10) ? (SCREEN_WIDTH - 10) : total;
 }
 
 float
 Menu::get_height() const
 {
-  return items.size() * 24;
+  return items.size() * VITA_ITEM_HEIGHT;
 }
 
 void
@@ -342,27 +331,27 @@ Menu::draw(DrawingContext& context)
 {
   if (!items[active_item]->help.empty())
   {
-    int text_width  = (int) Resources::normal_font->get_text_width(items[active_item]->help);
-    int text_height = (int) Resources::normal_font->get_text_height(items[active_item]->help);
+    int text_width  = (int) Resources::small_font->get_text_width(items[active_item]->help);
+    int text_height = (int) Resources::small_font->get_text_height(items[active_item]->help);
 
-    Rectf text_rect(pos.x - text_width/2 - 8,
-                   SCREEN_HEIGHT - 48 - text_height/2 - 4,
-                   pos.x + text_width/2 + 8,
-                   SCREEN_HEIGHT - 48 + text_height/2 + 4);
+    Rectf text_rect(pos.x - text_width/2 - 4,
+                   SCREEN_HEIGHT - 16 - text_height/2 - 2,
+                   pos.x + text_width/2 + 4,
+                   SCREEN_HEIGHT - 16 + text_height/2 + 2);
 
-    context.draw_filled_rect(Rectf(text_rect.p1 - Vector(4,4),
-                                   text_rect.p2 + Vector(4,4)),
+    context.draw_filled_rect(Rectf(text_rect.p1 - Vector(2,2),
+                                   text_rect.p2 + Vector(2,2)),
                              Color(0.2f, 0.3f, 0.4f, 0.8f),
-                             16.0f,
+                             6.0f,
                              LAYER_GUI-10);
 
     context.draw_filled_rect(text_rect,
                              Color(0.6f, 0.7f, 0.8f, 0.5f),
-                             16.0f,
+                             6.0f,
                              LAYER_GUI-10);
 
-    context.draw_text(Resources::normal_font, items[active_item]->help,
-                      Vector(pos.x, SCREEN_HEIGHT - 48 - text_height/2),
+    context.draw_text(Resources::small_font, items[active_item]->help,
+                      Vector(pos.x, SCREEN_HEIGHT - 16 - text_height/2),
                       ALIGN_CENTER, LAYER_GUI);
   }
 
@@ -439,10 +428,9 @@ Menu::event(const SDL_Event& ev)
          y < pos.y + get_height()/2)
       {
         int new_active_item
-          = static_cast<int> ((y - (pos.y - get_height()/2)) / 24);
+          = static_cast<int> ((y - (pos.y - get_height()/2)) / VITA_ITEM_HEIGHT);
 
-        /* only change the mouse focus to a selectable item */
-        if (!items[new_active_item]->skippable())
+        if (new_active_item >= 0 && new_active_item < (int)items.size() && !items[new_active_item]->skippable())
           active_item = new_active_item;
 
         if(MouseCursor::current())
