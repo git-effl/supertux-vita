@@ -15,6 +15,7 @@
 //  You should have received a copy of the GNU General Public License
 //  along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
+
 #include <algorithm>
 #include <math.h>
 #include <sstream>
@@ -36,7 +37,6 @@ static const int DISPLAYED_COINS_UNSET = -1;
 PlayerStatus* player_status = 0;
 
 PlayerStatus::PlayerStatus() :
-  /* Do we really want -Weffc++ to bully us into duplicating code from "reset" here? */
   coins(START_COINS),
   bonus(NO_BONUS),
   max_fire_bullets(0),
@@ -169,20 +169,23 @@ PlayerStatus::draw(DrawingContext& context)
   ss << displayed_coins;
   std::string coins_text = ss.str();
 
+  const float hud_margin_x = 8.0f;
+  const float hud_margin_y = 6.0f;
+
   context.push_transform();
   context.set_translation(Vector(0, 0));
 
   if (coin_surface)
   {
     context.draw_surface(coin_surface,
-                         Vector(SCREEN_WIDTH - BORDER_X - coin_surface->get_width() - Resources::fixed_font->get_text_width(coins_text),
-                                BORDER_Y + 1 + (Resources::fixed_font->get_text_height(coins_text) + 5) * player_id),
+                         Vector(SCREEN_WIDTH - hud_margin_x - coin_surface->get_width() - Resources::fixed_font->get_text_width(coins_text),
+                                hud_margin_y + 1 + (Resources::fixed_font->get_text_height(coins_text) + 3) * player_id),
                          LAYER_HUD);
   }
   context.draw_text(Resources::fixed_font,
                     coins_text,
-                    Vector(SCREEN_WIDTH - BORDER_X - Resources::fixed_font->get_text_width(coins_text),
-                           BORDER_Y + (Resources::fixed_font->get_text_height(coins_text) + 5) * player_id),
+                    Vector(SCREEN_WIDTH - hud_margin_x - Resources::fixed_font->get_text_width(coins_text),
+                           hud_margin_y + (Resources::fixed_font->get_text_height(coins_text) + 3) * player_id),
                     ALIGN_LEFT,
                     LAYER_HUD,
                     PlayerStatus::text_color);
